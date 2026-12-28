@@ -554,7 +554,6 @@ let held=null;
 function begun(){
   if(ready)return;ready=true;render();
   if(held?.fl&&F[held.fl.key]){fl=held.fl;drawQ()}
-  else if(AK.every(goal)&&!day(today()).done&&new Date().getHours()>=18)openDay(today());
 }
 const fail=m=>{const l=$('load');if(l)l.textContent=m;else toast(m)};
 /* Neue Version: wird im Hintergrund geladen, dann erscheint oben der Update-Knopf */
