@@ -384,7 +384,7 @@ function heute(){
   const card=!any?`<h2>Fünf Bereiche, klare Ziele</h2><p class="dim">Du beantwortest kurze Fragen. Daraus wird für jeden Bereich ein Ziel mit Zahl und Datum.</p><button class="go" data-act="setup">Ziele festlegen</button>`
    :!day(t).done?`<h2>Wie lief dein Tag?</h2><p class="dim">Eine Frage nach der anderen, in etwa einer Minute.</p><button class="go" data-act="day" data-d="${t}">Check-in starten</button>`
    :`<h2>Heute ist eingetragen</h2><p class="dim">${day(t).top?'Morgen auf jeden Fall: '+esc(day(t).top):'Morgen geht es weiter.'}</p><button class="alt" data-act="day" data-d="${t}">Antworten ändern</button>`;
-  return`<div class="top"><h1>Meine Ziele</h1><span class="dim">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span></div>${SEG()}${view!=='heute'?verlauf():`
+  return`<div class="top"><h1>Meine Ziele</h1>${fresh?'<button class="alt" data-act="update" style="background:#fff;color:#050607">Update verfügbar</button>':`<span class="dim">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span>`}</div>${SEG()}${view!=='heute'?verlauf():`
   <div class="tree fig"><div id="slot"></div><div class="spine"></div><div class="hex"><svg viewBox="0 0 100 108" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g stroke-linejoin="round" stroke-width="12"><path d="M50 8l39 22v48L50 100 11 78V30z" fill="var(--c)" stroke="var(--c)"/><path d="M50 8l39 22v48L50 100 11 78V30z" fill="url(#hg)"/></g></svg><b>${s===null?'–':s}<small>von 100</small></b></div>
   <div class="limbs">${AK.map(a=>{const x=score(a);return`<button class="limb" data-tab="${a}" style="--a:${A[a].c}"><span>${ico(a)}${A[a].n}<b>${x===null?'–':x}</b></span><div class="bar"><i style="width:${x||0}%"></i></div></button>`}).join('')}</div></div>
   ${any?(()=>{const L=level(),k=serie();return`<section class="lvl"><b>Level ${L.n}</b><div class="bar big"><i style="width:${L.x/L.of*100}%"></i></div><span>${L.x} von ${L.of}</span><p>${k?pl(k,'Tag','Tage')+' in Serie':'Heute startet deine Serie'}</p></section>`})():''}
@@ -469,9 +469,10 @@ function render(){
 }
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
-let juz=false,edit=false;
+let juz=false,edit=false,fresh=null;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
+ update(){const b=document.querySelector('[data-act=update]');b.textContent='Lädt …';b.disabled=true;fresh?.()},
  save(){navigator.clipboard.writeText(JSON.stringify(M)).then(()=>toast('Kopiert. Füg es zum Beispiel in deine Notizen ein.'),()=>toast('Kopieren geht hier nicht.'))},
  delm(d){const m=monies().find(x=>x.id===d.id);putMoney(d.id,null);toast('Gelöscht.',()=>putMoney(d.id,m))},
  cash(d){open('money',{type:d.k,neg:!!d.neg},{date:today()})},
@@ -550,12 +551,17 @@ function begun(){
   else if(AK.every(goal)&&!day(today()).done&&new Date().getHours()>=18)openDay(today());
 }
 const fail=m=>{const l=$('load');if(l)l.textContent=m;else toast(m)};
-/* Neue Version: bei jedem Öffnen prüfen und sofort laden, aber nie mitten in einer Eingabe */
-function updates(){const w=navigator.serviceWorker;if(!w)return;let had=!!w.controller,neu=false,last=Date.now();
-  const go=()=>{if(neu&&!document.querySelector('dialog[open]'))location.reload()};
-  w.addEventListener('controllerchange',()=>{if(had){neu=true;go()}had=true});
-  $('flow').addEventListener('close',()=>setTimeout(go,1500));$('win').addEventListener('close',()=>setTimeout(go,300));
-  w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4){last=Date.now();r.update().catch(()=>{})}go()})).catch(()=>{})}
+/* Neue Version: wird im Hintergrund geladen, dann erscheint oben der Update-Knopf */
+function updates(){const w=navigator.serviceWorker;if(!w)return;let tap=false,last=Date.now();
+  if(ls.get('ziele-neu')){ls.set('ziele-neu',null);setTimeout(()=>toast('Neue Version ist da.'),600)}
+  w.addEventListener('controllerchange',()=>{if(tap)location.reload()});
+  w.register('sw.js').then(r=>{
+    const show=()=>{if(r.waiting&&r.active){fresh=()=>{tap=true;ls.set('ziele-neu',1);r.waiting?r.waiting.postMessage('update'):location.reload()};if(!document.querySelector('dialog[open]'))render()}};
+    const watch=()=>{const n=r.installing;n?.addEventListener('statechange',()=>{if(n.state==='installed')show()})};
+    show();watch();r.addEventListener('updatefound',watch);
+    const check=()=>{last=Date.now();r.update().catch(()=>{})};
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4)check()});setInterval(()=>{if(!document.hidden)check()},18e5)
+  }).catch(()=>{})}
 /* Außerhalb von Claude läuft die App als Offline-App: Daten auf dem Gerät, Dateien im Cache */
 function offline(){
   
