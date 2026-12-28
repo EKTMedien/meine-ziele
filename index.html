@@ -97,7 +97,6 @@ th:first-child,td:first-child{text-align:start}thead th{border:0;color:var(--dim
 .soc hr{position:absolute;inset-inline:0;margin:0;border:0;border-top:2px dashed #fff}
 /* Verlauf */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:16px;background:#1c1d23;border:1px solid var(--line);margin:10px 0 6px}
-.seg.two{grid-template-columns:1fr 1fr;margin:0 0 12px}
 .seg button{border-radius:12px;color:#b3b7c0}.seg [aria-pressed=true]{background:#3a3c46;color:#fff}
 .step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-top:8px}
 .step .x:last-child svg{rotate:180deg}.step .x:disabled{opacity:.25}
@@ -129,7 +128,6 @@ dialog{background:radial-gradient(90% 45% at 50% 0,color-mix(in srgb,var(--c) 38
 .chips button{min-width:56px;min-height:50px;padding:6px 16px;border-radius:14px;background:#ffffff1c;border:1px solid #ffffff30}
 .chips [aria-pressed=true]{background:var(--c);color:#050607;border-color:var(--c)}
 .suren button{min-height:44px;padding:4px 12px;font-size:16px}.suren .cur{border:2px solid var(--c)}
-.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.five button{min-height:60px;padding:0;border-radius:14px;background:#24262d;font-size:16px}.five [aria-pressed=true]{background:var(--c);color:#050607}
 summary{font:600 21px/1.2 "Barlow Semi Condensed",sans-serif;min-height:30px;cursor:pointer}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{padding:10px 2px 12px;border-radius:16px;background:#24262d;font-size:16px}.three b{display:block;font-size:32px;line-height:1.1;color:var(--c)}
 .lvl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:18px 2px 4px}.lvl b{font:700 24px/1 "Barlow Semi Condensed",sans-serif}.lvl .bar{margin:0}.lvl p{grid-column:1/-1;color:#c9ccd3}.lvl i,.limb i{transition:width .5s}
@@ -177,9 +175,6 @@ function setVers(v){const h=hifz(),c=sura(h.cur);if(v<c.v)return put('items','hi
   const done=[...new Set([...h.done,h.cur])].sort((a,b)=>a-b);let n=h.cur-1;while(n>77&&done.includes(n))n--;if(n<78){n=114;while(n>77&&done.includes(n))n--}
   put('items','hifz',{...h,done,cur:n<78?h.cur:n,vers:n<78?c.v:0});party();toast(`${c.name} sitzt.${n<78?' Juz Amma ist komplett.':' Weiter mit '+sura(n).name+'.'}`)}
 
-/* Qada: fünf nachgeholte Gebete ergeben einen Tag */
-const PR=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
-const qada=()=>M.items.qada||{kind:'qada',day:1,start:1,on:[]};
 
 /* Datum und Zahlen */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -250,12 +245,11 @@ function part(a,d){const g=goal(a);if(!g)return 0;return a==='deen'?cl((d.quran|
 const dayVal=o=>{const v=AK.filter(a=>goal(a)&&!(a==='fitness'&&!o.trained)&&!(a==='geld'&&o.spent===undefined)).map(a=>part(a,o));return v.length?v.reduce((x,y)=>x+y)/v.length:0};
 const total=()=>{const s=AK.map(a=>score(a)).filter(x=>x!==null);return s.length?Math.round(s.reduce((a,b)=>a+b)/s.length):null};
 const begin=()=>AK.map(goal).filter(Boolean).map(g=>g.start).sort()[0];
-const nextLesson=()=>{const g=goal('deen');if(!g?.days?.length)return'';for(let i=0;i<8;i++){const d=add(today(),i);if(g.days.includes(dt(d).getDay()))return i===0?'heute':i===1?'morgen':'am '+WDL[dt(d).getDay()]}return''};
 function streak(){const g=goal('fokus');let d=today(),n=0;if(day(d).social===undefined)d=add(d,-1);while(day(d).social!==undefined&&day(d).social<=g.social){n++;d=add(d,-1)}return n}
 
 /* Punkte und Level werden aus den Einträgen berechnet, Level n braucht n * 100 Punkte */
-function xp(){const f=goal('fokus');let x=0;for(const d of Object.values(M.days))x+=(d.done?20:0)+(d.pray||0)*2+(d.trained?15:0)+(d.step?10:0)+(d.creative?10:0)+Math.min(20,Math.floor((d.focus||0)/30)*5)+(f&&d.social<=f.social?10:0)+(d.topDone?10:0);
-  return x+(M.items.hifz?.done.length||0)*50+(M.items.hifz?.vers||0)*5+Math.max(0,qada().day-(qada().start??qada().day))*10+list('money').filter(m=>m.type==='save'&&m.amount>0).length*15+made()*50+list('todo').filter(t=>t.done).length*5}
+function xp(){const f=goal('fokus');let x=0;for(const d of Object.values(M.days))x+=(d.done?20:0)+(d.trained?15:0)+(d.step?10:0)+(d.creative?10:0)+Math.min(20,Math.floor((d.focus||0)/30)*5)+(f&&d.social<=f.social?10:0)+(d.topDone?10:0);
+  return x+(M.items.hifz?.done.length||0)*50+(M.items.hifz?.vers||0)*5+list('money').filter(m=>m.type==='save'&&m.amount>0).length*15+made()*50+list('todo').filter(t=>t.done).length*5}
 function level(){let x=xp(),n=1;while(x>=n*100){x-=n*100;n++}return{n,x,of:n*100}}
 /* Serie: ein einzelner verpasster Tag unterbricht sie nicht, zwei hintereinander schon */
 function serie(){let d=today(),n=0,miss=0;if(!day(d).done)d=add(d,-1);const b=begin()||d;while(d>=b&&miss<2){if(day(d).done){n++;miss=0}else miss++;d=add(d,-1)}return n}
@@ -279,7 +273,7 @@ const YN=[[true,'Ja'],[false,'Nein']];
 const UNTIL=['Bis wann?','Ein Ziel ohne Datum ist ein Wunsch.'];
 const until=k=>({k,l:'Bis wann',t:'date',q:UNTIL[0],p:UNTIL[1]});
 const GQ={
- deen:[{k:'what',l:'Ziel',t:'text',q:'Was willst du im Koran als Nächstes können?',ph:'z. B. Juz Amma auswendig',s:['Juz Amma auswendig','Flüssig lesen','Tajwid sicher anwenden']},until('until'),{k:'min',l:'Koran pro Tag',t:'num',min:1,q:'Wie viele Minuten Koran pro Tag?',p:'Nimm eine Zahl, die du auch an schlechten Tagen schaffst.',u:'Minuten',s:[10,15,20,30]},{k:'days',l:'Unterricht',t:'days',q:'An welchen Tagen hast du Unterricht?',p:'An diesen Tagen fragt dich die App nach deiner Aufgabe.',opt:1}],
+ deen:[{k:'what',l:'Ziel',t:'text',q:'Was willst du im Koran als Nächstes können?',ph:'z. B. Juz Amma auswendig',s:['Juz Amma auswendig','Flüssig lesen','Tajwid sicher anwenden']},until('until'),{k:'min',l:'Koran pro Tag',t:'num',min:1,q:'Wie viele Minuten Koran pro Tag?',p:'Nimm eine Zahl, die du auch an schlechten Tagen schaffst.',u:'Minuten',s:[10,15,20,30]}],
  fitness:[{k:'what',l:'Ziel',t:'text',q:'Was willst du mit Calisthenics schaffen?',ph:'z. B. 10 saubere Klimmzüge',s:['10 saubere Klimmzüge','Erster Muscle-up','30 Sekunden Handstand']},until('until'),{k:'per',l:'Pro Woche',t:'num',min:1,max:7,q:'Wie oft trainierst du pro Woche?',p:'Zum Wiedereinstieg reichen drei Einheiten.',u:'Trainings',s:[2,3,4,5]}],
  geld:[{k:'what',l:'Wofür',t:'text',q:'Wofür sparst du?',p:'Einfach allgemein geht auch.',ph:'z. B. Allgemein sparen',s:['Allgemein sparen','Rücklage','Auto','Hadsch oder Umra','Eigene Wohnung','Urlaub','Business']},{k:'amount',l:'Betrag',t:'num',min:1,q:'Wie viel Geld soll es werden?',u:'Euro',s:[1000,3000,5000,10000]},{k:'have',l:'Schon gespart',t:'num',q:'Wie viel davon hast du schon?',u:'Euro',s:[0]},{k:'every',l:'Rhythmus',t:'pick',o:[[7,'Jede Woche'],[30,'Jeden Monat']],q:'Wie oft legst du etwas zur Seite?'},until('until')],
  business:[{k:'what',l:'Ziel',t:'text',q:'Was ist dein großes Ziel im Business?',ph:'z. B. 3 große Imagefilme produzieren'},{k:'unit',l:'Gezählt wird',t:'text',max:30,q:'Was zählst du dafür?',s:['Imagefilme','Projekte','Kunden']},{k:'count',l:'Anzahl',t:'num',int:1,min:1,q:'Wie viele willst du schaffen?',s:[1,3,5,10]},until('until')],
@@ -289,7 +283,7 @@ const curKnown=()=>{const h=M.items.hifz;return!!h&&(h.set||h.done.length>36||(h
 function hifzQ(v){const h=hifz(),ask=!curKnown();if(!ask&&h.done.length>36)return[];const n=ask?v._cur:h.cur,c=n&&sura(n),b=n===h.cur?h.vers:0;
   return[...(ask?[{k:'_cur',t:'pick',o:SUO,q:'Welche Sure lernst du gerade auswendig?',p:'Alles von An-Nas bis dahin zählt als gekonnt. Das fragt die App nur einmal.'}]:[]),...(c?[{k:'_vers',t:'num',int:1,max:c.v,q:`Bis zu welchem Vers kannst du ${c.name} auswendig?`,p:b?`Bisher bis Vers ${b}.`:'0, wenn du gerade erst anfängst.',u:`von ${c.v}`,s:[...new Set([b,Math.min(b+1,c.v),c.v])]}]:[])]}
 function dayQ(a,d,v={}){const g=goal(a);if(!g)return[];const w=d===today()?'heute':'an diesem Tag';return{
- deen:[...(d===today()?hifzQ(v):[]),{k:'quran',t:'num',q:`Wie viele Minuten Koran ${w}?`,p:`Dein Ziel: ${g.min} Minuten.`,u:'Minuten',s:[...new Set([0,10,g.min,30])].sort((x,y)=>x-y)},...(g.days?.includes(dt(d).getDay())&&!list('lesson').some(l=>l.date===d)?[{k:'_lesson',t:'text',opt:1,q:'Unterricht: Was sollst du bis zum nächsten Mal können?',ph:'z. B. Sure 78, Vers 1 bis 10'}]:[])],
+ deen:[...(d===today()?hifzQ(v):[]),{k:'quran',t:'num',q:`Wie viele Minuten Koran ${w}?`,p:`Dein Ziel: ${g.min} Minuten.`,u:'Minuten',s:[...new Set([0,10,g.min,30])].sort((x,y)=>x-y)}],
  fitness:[{k:'trained',t:'pick',o:YN,q:`Hast du ${w} trainiert?`,p:`Dein Ziel: ${g.per}-mal pro Woche. Pausentage sind eingeplant.`}],
  geld:[{k:'spent',t:'num',q:`Wie viel Geld hast du ${w} ausgegeben?`,p:'Grob reicht. Was du schon einzeln eingetragen hast, zählst du hier nicht mit.',u:'Euro',s:[0,10,20,50,100]}],
  business:[{k:'step',t:'pick',o:YN,q:`Hast du dein Business ${w} einen Schritt weitergebracht?`,p:g.what}],
@@ -297,10 +291,8 @@ function dayQ(a,d,v={}){const g=goal(a);if(!g)return[];const w=d===today()?'heut
 const F={
  goal:{qs:f=>f.one?GQ[f.a].filter(q=>q.k===f.one):GQ[f.a],col:f=>A[f.a].c,done(f){const old=goal(f.a);put('items','goal-'+f.a,{...old,kind:'goal',...f.v,start:old?.start||today()});const n=f.all&&AK.find(a=>!goal(a));if(n)open('goal',{a:n,all:1});else toast(f.all?'Deine Ziele stehen.':'Ziel gespeichert.')}},
  day:{qs:f=>[...(f.a?[f.a]:AK).flatMap(a=>dayQ(a,f.d,f.v).map(q=>({...q,a}))),...(f.a?[]:[{k:'top',t:'text',opt:1,q:f.d===today()?'Was willst du morgen auf jeden Fall schaffen?':'Was willst du heute auf jeden Fall schaffen?',p:'Eine Sache, egal ob Business oder privat. Du hakst sie dann auf „Heute“ ab.',ph:'z. B. Content drehen'}])],col:(f,q)=>A[q.a]?.c||'#fff',
-  done(f){const{_lesson,_vers,_cur,...v}=f.v;if(_cur)startAt(_cur);if(_vers!==undefined&&_vers!==hifz().vers)setVers(_vers);if(_lesson)addItem({kind:'lesson',date:f.d,todo:_lesson,done:false});if(f.v.top!==undefined&&f.v.top!==day(f.d).top)v.topDone=false;setDay(f.d,f.a?v:{...v,done:true});f.a?toast('Eingetragen.'):cheer()}},
- lesson:{a:'deen',qs:()=>[{k:'date',t:'date',past:1,q:'Wann war der Unterricht?'},{k:'todo',t:'text',q:'Was sollst du bis zum nächsten Mal können?',ph:'z. B. Sure 78, Vers 1 bis 10'}],base:{done:false}},
+  done(f){const{_vers,_cur,...v}=f.v;if(_cur)startAt(_cur);if(_vers!==undefined&&_vers!==hifz().vers)setVers(_vers);if(f.v.top!==undefined&&f.v.top!==day(f.d).top)v.topDone=false;setDay(f.d,f.a?v:{...v,done:true});f.a?toast('Eingetragen.'):cheer()}},
  sure:{a:'deen',qs:f=>[{k:'cur',t:'pick',o:SUO,q:'Welche Sure lernst du gerade auswendig?',p:'Die Suren danach bis An-Nas zählen als gekonnt. Fehlt dir eine, tipp sie unter Juz Amma wieder ab.'},{k:'vers',t:'num',int:1,max:sura(f.v.cur||114).v,q:`Bis zu welchem Vers kannst du ${sura(f.v.cur||114).name} schon?`,p:'0, wenn du gerade erst anfängst.',u:`von ${sura(f.v.cur||114).v}`}],done(f){const{cur,vers}=f.v;startAt(cur);setVers(vers);toast('Gespeichert.')}},
- qada:{a:'deen',qs:()=>[{k:'day',t:'num',int:1,min:1,q:'Bei welchem Qada-Tag bist du?'}],done(f){const q=qada();put('items','qada',{...q,day:f.v.day,start:(q.start??q.day)+f.v.day-q.day})}},
  max:{a:'fitness',qs:()=>EX.map(([k,n])=>({k,t:'num',int:1,q:k==='plank'?'Wie lange hältst du die Plank?':`Wie viele ${n} schaffst du am Stück?`,p:'Sauber ausgeführt, bis es nicht mehr geht. 0 ist auch ein Startwert.',u:k==='plank'?'Sekunden':'Wiederholungen'})),base:{}},
  money:{a:'geld',qs:f=>[{k:'amount',t:'num',min:.01,q:{out:'Wie viel hast du ausgegeben?',in:'Wie viel hast du eingenommen?',save:f?.neg?'Wie viel hast du vom Ersparten genommen?':'Wie viel legst du zur Seite?'}[f?.type],u:'Euro',s:f?.type==='in'?[100,500,1000,2000]:[10,20,50,100,200]},{k:'note',t:'text',opt:1,q:'Wofür?',ph:'z. B. Essen, Miete, Kunde'},{k:'date',t:'date',past:1,q:'An welchem Tag?'}],done(f){const m=f.id?monies().find(x=>x.id===f.id):{type:f.type,at:Date.now()};putMoney(f.id||nid(),{...m,...f.v,amount:f.v.amount*(f.neg?-1:1)});if(f.type==='save'&&!f.neg)party();toast('Eingetragen.')}},
  project:{a:'business',qs:()=>[{k:'name',t:'text',q:'Wie heißt das Projekt?',ph:'z. B. Imagefilm für einen Kunden'},{k:'stage',t:'pick',o:STAGE.map((x,i)=>[i,x]),q:'Wie weit bist du?'}],base:{}},
@@ -321,15 +313,15 @@ function drawQ(err=''){
   if(q.t==='text')b=`<textarea id="qi" rows="2" maxlength="${q.max||300}" aria-labelledby="qh" placeholder="${esc(q.ph)}">${esc(v)}</textarea>`;
   if(q.t==='num')b=`<input id="qi" class="n" inputmode="decimal" autocomplete="off" aria-labelledby="qh" value="${v===undefined?'':esc(typeof v==='number'?String(v).replace('.',','):v)}" placeholder="0">${q.u?`<p>${q.u}</p>`:''}`;
   if(q.t==='date')b=`<input id="qi" type="date" aria-labelledby="qh" value="${esc(v||(q.past?today():''))}" ${q.past?`max="${today()}"`:q.near?'':`min="${add(today(),1)}"`}>`;
-  const ch=q.near?[[today(),'Heute'],[add(today(),1),'Morgen'],[add(today(),7),'In einer Woche'],['','Ohne Termin']]:q.t==='date'&&!q.past?[[addM(3),'In 3 Monaten'],[addM(6),'In 6 Monaten'],[addM(12),'In 1 Jahr']]:q.t==='days'?[1,2,3,4,5,6,0].map(i=>[i,WD[i]]):q.t==='pick'?q.o:(q.s||[]).map(s=>[s,typeof s==='number'?(q.u==='Minuten'&&s>=60?dur(s).replace(/Stunden?/,'Std.'):s.toLocaleString('de-DE')):s]);
+  const ch=q.near?[[today(),'Heute'],[add(today(),1),'Morgen'],[add(today(),7),'In einer Woche'],['','Ohne Termin']]:q.t==='date'&&!q.past?[[addM(3),'In 3 Monaten'],[addM(6),'In 6 Monaten'],[addM(12),'In 1 Jahr']]:q.t==='pick'?q.o:(q.s||[]).map(s=>[s,typeof s==='number'?(q.u==='Minuten'&&s>=60?dur(s).replace(/Stunden?/,'Std.'):s.toLocaleString('de-DE')):s]);
   const last=fl.step===list.length-1;
   D.innerHTML=`<form novalidate><div class="head" style="flex-wrap:nowrap"><button type="button" class="x" data-f="back" aria-label="${fl.step?'Zurück':'Schließen'}">${ico(fl.step?'back':'x')}</button><div class="prog" aria-label="Frage ${fl.step+1} von ${list.length}">${list.map((_,i)=>`<i class="${i<=fl.step?'on':''}"></i>`).join('')}</div>${fl.step?`<button type="button" class="x" data-f="close" aria-label="Schließen">${ico('x')}</button>`:'<span class="x"></span>'}</div>
-  <div class="q"><h1 id="qh">${esc(q.q)}</h1>${q.p?`<p>${esc(q.p)}</p>`:''}${b}<div class="chips">${ch.map(([x,n],i)=>`<button type="button" data-chip="${i}" aria-pressed="${q.t==='days'?!!v?.includes(x):v===x}">${esc(n)}</button>`).join('')}</div><p class="err" role="alert">${esc(err)}</p></div>
+  <div class="q"><h1 id="qh">${esc(q.q)}</h1>${q.p?`<p>${esc(q.p)}</p>`:''}${b}<div class="chips">${ch.map(([x,n],i)=>`<button type="button" data-chip="${i}" aria-pressed="${v===x}">${esc(n)}</button>`).join('')}</div><p class="err" role="alert">${esc(err)}</p></div>
   ${q.t==='pick'?'':`<button class="go">${q.opt&&(v===undefined||v===''||v?.length===0)?'Überspringen':last?'Speichern':'Weiter'}</button>`}</form>`;
   if(!D.open)D.showModal();
   D.scrollTop=0;
   const i=$('qi');if(i&&(q.t==='text'||q.t==='num')&&!q.s)i.focus();
-  D.querySelectorAll('[data-chip]').forEach(e=>e.onclick=()=>{const x=ch[e.dataset.chip][0];if(q.t==='days'){const s=fl.v[q.k]||[];fl.v[q.k]=s.includes(x)?s.filter(y=>y!==x):[...s,x];snap();drawQ()}else{fl.v[q.k]=x;next()}});
+  D.querySelectorAll('[data-chip]').forEach(e=>e.onclick=()=>{const x=ch[e.dataset.chip][0];fl.v[q.k]=x;next()});
   if(i)i.oninput=()=>{fl.v[q.k]=i.value;snap();if(q.opt)D.querySelector('.go').textContent=i.value.trim()?(last?'Speichern':'Weiter'):'Überspringen'};
   D.querySelector('form').onsubmit=e=>{e.preventDefault();next()};
   D.querySelector('[data-f=back]').onclick=()=>{if(fl.step){fl.step--;drawQ()}else shut()};
@@ -342,7 +334,6 @@ function next(){
   if(q.t==='num'){v=typeof v==='number'?v:num(v??'');if(isNaN(v))return drawQ('Bitte eine Zahl eingeben, zum Beispiel 20.');if(q.int&&v%1)return drawQ('Bitte eine ganze Zahl eingeben.');if(q.min!==undefined&&v<q.min)return drawQ('Die Zahl muss größer als 0 sein.');if(q.max&&v>q.max)return drawQ(`Höchstens ${q.max}.`)}
   if(q.near)v=v===undefined?$('qi')?.value||'':v;
   else if(q.t==='date'){v=v||$('qi')?.value||'';if(!v)return drawQ('Wähl ein Datum.');if(!q.past&&v<=today())return drawQ('Das Datum muss in der Zukunft liegen.');if(q.past&&v>today())return drawQ('Das Datum liegt in der Zukunft.')}
-  if(q.t==='days')v=v||[];
   fl.v[q.k]=v;
   if(fl.step<l.length-1){fl.step++;return drawQ()}
   const f=fl,d=F[f.key];shut();
@@ -366,7 +357,7 @@ function period(a,[f,t]){const g=goal(a);if(!g)return null;let e=t<today()?t:tod
 const mean=l=>{l=l.filter(x=>x!==null);return l.length?Math.round(l.reduce((a,b)=>a+b)/l.length):null};
 const delta=(x,y)=>x===null||y===null?'':x===y?'<span class="dim">gleich</span>':`<span class="${x>y?'up':'down'}">${x>y?'↑ +':'↓ −'}${Math.abs(x-y)}</span>`;
 function facts(a,o){const w=o.w,h=m=>m<60?Math.round(m)+' min':(m/60).toLocaleString('de-DE',{maximumFractionDigits:1})+' h',so=w.filter(d=>d.social!==undefined);return{
- deen:()=>{const q=sum(w,d=>d.pray||0);return`${h(sum(w,d=>d.quran||0))} Koran${q?`, ${pl(q,'Qada-Gebet','Qada-Gebete')} nachgeholt`:''}`},
+ deen:()=>`${h(sum(w,d=>d.quran||0))} Koran`,
  fitness:()=>pl(sum(w,d=>+!!d.trained),'Training','Trainings'),
  geld:()=>`${eur(o.saved)} gespart, ${eur(o.out)} ausgegeben, ${eur(o.inc)} eingenommen`,
  business:()=>`An ${sum(w,d=>+!!d.step)} von ${pl(w.length,'Tag','Tagen')} vorangekommen`,
@@ -400,7 +391,7 @@ function heute(){
 function pace(a,g){
   const from=g.start>today()?g.start:today(),left=Math.max(0,diff(from,g.until||today())),wk=Math.max(1,left/7),w=win(a);
   const r=g.until?(left?(from>today()?`Start am ${fd(from)}, Ziel am ${fd(g.until)}`.replace(/\.$/,''):`Noch ${pl(left,'Tag','Tage')}`):'Dein Datum ist erreicht. Setz ein neues Ziel')+'. ':'';
-  if(a==='deen')return r+`${g.min} Minuten Koran pro Tag${nextLesson()?', nächster Unterricht '+nextLesson():''}.`;
+  if(a==='deen')return r+`${g.min} Minuten Koran pro Tag.`;
   if(a==='fitness')return r+`${sum(w,d=>+!!d.trained)} von ${g.per} Trainings in den letzten 7 Tagen.`;
   if(a==='geld'){const o=g.amount-saved();return o<=0?'Geschafft. Du hast dein Sparziel erreicht.':r+(g.every===30?`Das sind ${eur(Math.ceil(o/Math.max(1,Math.round(left/30.4))))} pro Monat.`:`Das sind ${eur(Math.ceil(o/wk))} pro Woche.`)}
   if(a==='business'){const n=made();return n>=want(g)?'Geschafft. Du hast dein Ziel erreicht.':r+`${unit(g)}: ${n} von ${want(g)} fertig.`}
@@ -409,13 +400,8 @@ const L=(h,btn,act,rows,empty)=>`<section class="card"><div class="head"><h2>${h
 const del=(id,n)=>`<button class="x" data-act="del" data-id="${id}" aria-label="${esc(n)} löschen">${ico('x')}</button>`;
 const X={
  deen(){const h=hifz(),c=sura(h.cur),all=h.done.length>=37,rep=h.done.length?sura(h.done[Math.floor(dt(today())/864e5)%h.done.length]):null,after=SU.map((_,i)=>i+78).filter(n=>n>h.cur),open=after.some(n=>!h.done.includes(n));
-  const q=qada();
-  const n=day(today()).pray||0,wk=[...Array(7)].map((_,i)=>add(today(),i-6)),total=(q.day-(q.start??q.day))*5+q.on.length;
-  const seg=`<div class="seg two" role="group" aria-label="Deen">${[['juz','Juz Amma'],['qada',n?`Qada · ${n} heute`:'Qada']].map(([k,l])=>`<button data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>`;
-  if(sub==='qada')return seg+`<section class="card"><div class="head"><h2>Tag ${q.day} nachholen</h2><button class="alt" data-act="qday">Tag ändern</button></div><p>${q.on.length?`${q.on.length} von 5 geschafft.`:'Kreuz an, was du nachgeholt hast.'}</p><div class="five">${PR.map((n,i)=>`<button data-act="qada" data-i="${i}" aria-pressed="${q.on.includes(i)}">${n}</button>`).join('')}</div></section>
-  <section class="card"><h2>${n?`Heute ${pl(n,'Gebet','Gebete')} nachgeholt`:'Heute noch nichts nachgeholt'}</h2><div class="chart" role="img" aria-label="Nachgeholte Gebete je Tag">${wk.map(d=>{const v=M.days[d]?.pray||0;return`<div><i class="${v?'':'none'}" style="height:${cl(v/5)*100}%" title="${v}"></i><span>${WD[dt(d).getDay()]}</span></div>`}).join('')}</div>${total?`<p>Insgesamt ${pl(total,'Gebet','Gebete')} nachgeholt.</p>`:''}</section>`;
-  return seg+`<section class="card"><div class="head"><h2>Auswendig lernen</h2><button class="alt" data-act="new" data-k="sure">Sure ändern</button></div>${all?'<div class="big">Juz Amma komplett</div>':`<div class="big">${c.name}</div><p>Sure ${c.n}, ${h.vers} von ${c.v} Versen</p><div class="bar big"><i style="width:${h.vers/c.v*100}%"></i></div><div class="btns"><button class="alt" data-act="vers" data-o="1" style="background:var(--c);color:#050607">Vers ${h.vers+1} sitzt</button>${h.vers?'<button class="alt" data-act="vers" data-o="-1">Einen zurück</button>':''}</div>`}${rep?`<p>Heute wiederholen: <b>${rep.name}</b></p>`:''}</section>
-  <details class="card" id="juz" ${juz?'open':''}><summary>Juz Amma: ${h.done.length} von 37 Suren</summary>${open&&after.length?`<button class="alt" data-act="after">Sure ${h.cur+1} bis 114 kann ich schon</button>`:''}<p class="dim">Antippen, was du schon kannst.</p><div class="chips suren">${[...SU].map((x,i)=>i+78).reverse().map(n=>`<button data-act="sura" data-n="${n}" aria-pressed="${h.done.includes(n)}" class="${n===h.cur&&!all?'cur':''}">${sura(n).name}</button>`).join('')}</div></details>`+L('Unterricht','Eintragen','lesson',list('lesson').slice(0,30).map(l=>`<div class="row"><button class="tick" data-act="tog" data-id="${l.id}" aria-pressed="${!!l.done}" aria-label="Sitzt"></button><div><button class="t" data-act="edit" data-id="${l.id}">${esc(l.todo)}</button><p>${fd(l.date)}, ${l.done?'sitzt':'noch üben'}</p></div>${del(l.id,l.todo)}</div>`),'Trag nach jeder Stunde ein, was du bis zum nächsten Mal können sollst. Wenn es sitzt, hakst du es ab.')},
+  return`<section class="card"><div class="head"><h2>Auswendig lernen</h2><button class="alt" data-act="new" data-k="sure">Sure ändern</button></div>${all?'<div class="big">Juz Amma komplett</div>':`<div class="big">${c.name}</div><p>Sure ${c.n}, ${h.vers} von ${c.v} Versen</p><div class="bar big"><i style="width:${h.vers/c.v*100}%"></i></div><div class="btns"><button class="alt" data-act="vers" data-o="1" style="background:var(--c);color:#050607">Vers ${h.vers+1} sitzt</button>${h.vers?'<button class="alt" data-act="vers" data-o="-1">Einen zurück</button>':''}</div>`}${rep?`<p>Heute wiederholen: <b>${rep.name}</b></p>`:''}</section>
+  <details class="card" id="juz" ${juz?'open':''}><summary>Juz Amma: ${h.done.length} von 37 Suren</summary>${open&&after.length?`<button class="alt" data-act="after">Sure ${h.cur+1} bis 114 kann ich schon</button>`:''}<p class="dim">Antippen, was du schon kannst.</p><div class="chips suren">${[...SU].map((x,i)=>i+78).reverse().map(n=>`<button data-act="sura" data-n="${n}" aria-pressed="${h.done.includes(n)}" class="${n===h.cur&&!all?'cur':''}">${sura(n).name}</button>`).join('')}</div></details>`},
  fitness(){const m=list('max'),z=m[0],a=m[m.length-1];
   const plan=(k,v)=>k==='plank'?`3 × ${Math.max(10,Math.round(v*.6))} s`:v?`3 × ${Math.max(1,Math.round(v*.6))}`:{pull:'3 × 3 langsam ablassen',push:'3 × 6 auf Knien',dips:'3 × 5 am Stuhl',squat:'3 × 8'}[k];
   return`<section class="card"><div class="head"><h2>Dein nächstes Training</h2><button class="alt" data-act="new" data-k="max">${z?'Neu testen':'Test starten'}</button></div>${z?`<table><thead><tr><th>Übung</th><th>Bestwert</th><th>Training</th></tr></thead><tbody>${EX.map(([k,n,u])=>{const best=Math.max(...m.map(x=>x[k]||0)),up=best-(a[k]||0);return`<tr><td>${n}</td><td>${best}${u}${up>0?` <span style="color:var(--c)">+${up}</span>`:''}</td><td>${plan(k,z[k]||0)}</td></tr>`}).join('')}</tbody></table><p class="dim">Letzter Test: ${fd(z.date)}. ${diff(z.date,today())>=14?'Zeit für einen neuen Test.':'Zwischen den Sätzen 2 Minuten Pause, zwischen den Trainings ein Tag.'} Bei Schmerzen aufhören.</p>`:'<p class="dim">Teste einmal, was du heute schaffst. Daraus berechnet die App Sätze und Wiederholungen für deinen Einstieg.</p>'}</section>`},
@@ -455,7 +441,7 @@ function trends(){const R=AK.filter(goal).map(a=>[a,devel(a)]).filter(([,d])=>d.
   const S=R.filter(([a])=>a!=='geld'),x=mean(S.map(([,d])=>d.now)),y=mean(S.map(([,d])=>d.old));
   return`<section class="card"><div class="head"><h2>Deine Entwicklung</h2>${x===null?'':badge(mood(x,y,3))}</div><div class="list">${R.map(([a,d])=>`<div class="row"><div><button class="t" data-tab="${a}">${A[a].n}</button></div>${badge(mood(d.now,d.old,a==='geld'?0:3))}</div>`).join('')}</div><p class="dim">Verglichen mit der Woche davor${R.some(([a])=>a==='geld')?', Finanzen mit den 30 Tagen davor':''}.</p></section>`}
 /* Ziel ändern: jeden Wert einzeln antippen */
-const show=(q,v)=>v===undefined||v===''||v?.length===0?'Noch offen':q.t==='date'?fd(v):q.t==='days'?[...v].sort((a,b)=>(a||7)-(b||7)).map(i=>WD[i]).join(', '):q.t==='pick'?q.o.find(o=>o[0]===v)?.[1]:q.t==='num'?(q.u==='Euro'?eur(v):q.u==='Minuten'?dur(v):v.toLocaleString('de-DE')+(q.u?' '+q.u:'')):v;
+const show=(q,v)=>v===undefined||v===''||v?.length===0?'Noch offen':q.t==='date'?fd(v):q.t==='pick'?q.o.find(o=>o[0]===v)?.[1]:q.t==='num'?(q.u==='Euro'?eur(v):q.u==='Minuten'?dur(v):v.toLocaleString('de-DE')+(q.u?' '+q.u:'')):v;
 const fields=a=>`<section class="card" style="max-width:420px;margin:0 auto 14px"><div class="list">${GQ[a].map(q=>`<div class="row"><div><span class="dim">${q.l}</span><br>${esc(show(q,goal(a)[q.k]))}</div><button class="alt" data-act="field" data-a="${a}" data-k="${q.k}" aria-label="${q.l} ändern">Ändern</button></div>`).join('')}</div></section>`;
 function area(a){
   const g=goal(a),s=score(a),len=Math.PI*90;
@@ -474,7 +460,7 @@ function render(){
 }
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
-let sub='juz',juz=false,edit=false,fresh=null;
+let juz=false,edit=false,fresh=null;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
  update(){const b=document.querySelector('[data-act=update]');b.textContent='Lädt …';b.disabled=true;fresh?.()},
@@ -482,11 +468,6 @@ const ACT={
  delm(d){const m=monies().find(x=>x.id===d.id);putMoney(d.id,null);toast('Gelöscht.',()=>putMoney(d.id,m))},
  cash(d){open('money',{type:d.k,neg:!!d.neg},{date:today()})},
  cashed(d){const m=monies().find(x=>x.id===d.id);open('money',{id:d.id,type:m.type,neg:m.amount<0},{amount:Math.abs(m.amount),note:m.note,date:m.date})},
- qada(d){const q=qada(),i=+d.i,had=q.on.includes(i),on=had?q.on.filter(x=>x!==i):[...q.on,i],t=today(),n=day(t).pray||0,full=on.length===5;
-  setDay(t,{pray:Math.max(0,n+(had?-1:1))});put('items','qada',full?{...q,day:q.day+1,on:[]}:{...q,on});
-  if(full){party();toast(`Tag ${q.day} geschafft.`,()=>{put('items','qada',q);setDay(t,{pray:n})})}},
- sub(d){sub=d.v;render()},
- qday(){open('qada',{id:'qada'},{day:qada().day})},
  vers(d){setVers(Math.max(0,hifz().vers+ +d.o))},
  after(){const h=hifz(),old=M.items.hifz;put('items','hifz',{...h,done:[...new Set([...h.done,...SU.map((_,i)=>i+78).filter(n=>n>h.cur)])].sort((a,b)=>a-b)});toast('Eingetragen.',()=>put('items','hifz',old||hifz0()))},
  sura(d){const h=hifz(),n=+d.n,has=h.done.includes(n);if(!has&&n===h.cur)return setVers(sura(n).v);put('items','hifz',{...h,done:has?h.done.filter(x=>x!==n):[...h.done,n].sort((a,b)=>a-b)})},

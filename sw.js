@@ -1,5 +1,5 @@
 /* Offline: alles einmal laden, danach aus dem Cache. Bei Änderungen V erhöhen. */
-const V='ziele-18';
+const V='ziele-19';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','figur.jpg','figur-loop.mp4','figur-jubel.mp4',...['deen','fitness','geld','business','fokus'].flatMap(a=>[`figur-${a}.jpg`,`figur-${a}.mp4`])];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 /* Neue Version wartet, bis in der App auf den Update-Knopf getippt wird */
