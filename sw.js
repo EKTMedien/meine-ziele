@@ -1,5 +1,5 @@
 /* Offline: alles einmal laden, danach aus dem Cache. Bei Änderungen V erhöhen. */
-const V='ziele-12';
+const V='ziele-14';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','figur.jpg','figur-loop.mp4','figur-jubel.mp4',...['deen','fitness','geld','business','fokus'].flatMap(a=>[`figur-${a}.jpg`,`figur-${a}.mp4`])];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ziele-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
