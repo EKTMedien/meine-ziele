@@ -550,10 +550,16 @@ function begun(){
   else if(AK.every(goal)&&!day(today()).done&&new Date().getHours()>=18)openDay(today());
 }
 const fail=m=>{const l=$('load');if(l)l.textContent=m;else toast(m)};
+/* Neue Version: bei jedem Öffnen prüfen und sofort laden, aber nie mitten in einer Eingabe */
+function updates(){const w=navigator.serviceWorker;if(!w)return;let had=!!w.controller,neu=false,last=Date.now();
+  const go=()=>{if(neu&&!document.querySelector('dialog[open]'))location.reload()};
+  w.addEventListener('controllerchange',()=>{if(had){neu=true;go()}had=true});
+  $('flow').addEventListener('close',()=>setTimeout(go,1500));$('win').addEventListener('close',()=>setTimeout(go,300));
+  w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4){last=Date.now();r.update().catch(()=>{})}go()})).catch(()=>{})}
 /* Außerhalb von Claude läuft die App als Offline-App: Daten auf dem Gerät, Dateien im Cache */
 function offline(){
   
-  navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+  updates();navigator.storage?.persist?.().catch(()=>{})}
 async function boot(){
   if(!window.claude){local=true;offline();const s=ls.get('ziele-local');if(s)Object.assign(M,s);return begun()}
   const slow=setTimeout(()=>fail('Deine Daten sind gerade nicht erreichbar. Die App versucht es weiter.'),10000);
