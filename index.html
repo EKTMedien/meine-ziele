@@ -137,6 +137,16 @@ summary{font:600 21px/1.2 "Barlow Semi Condensed",sans-serif;min-height:30px;cur
 .party{position:fixed;inset:0;z-index:15;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.gain{animation-duration:.01s}}
 .err{color:#ff8d84!important;min-height:1.45em}
+@font-face{font-family:"Amiri Quran";src:url(amiri-quran.woff2) format("woff2");font-display:swap}
+.ar{font:30px/2.1 "Amiri Quran","Geeza Pro",serif;text-align:center;overflow-wrap:break-word}.bas{font-size:22px;color:var(--dim)}
+.vers{border-radius:16px;background:#0b0c0f;border:1px solid var(--line);padding:4px 14px 14px}.vers .step{margin:0 -10px}.vers p:not(.ar){font-size:18px;text-align:center;margin:6px 0 12px;text-wrap:pretty}.vers .btns{justify-content:center}
+.vers .zu .ar{filter:blur(13px);user-select:none}
+.src{font-size:14px}.src a{color:inherit}
+.fg{display:block}.fg path{fill:none;stroke:#c9ced8;stroke-linecap:round;stroke-linejoin:round}.fg circle{fill:#c9ced8}.fg .b-a{stroke-width:8}.fg .b-l{stroke-width:10}.fg .b-t{stroke-width:15}.fg .b-w{stroke-width:10}.fg .hot{stroke:var(--c)}.fg .pr path{stroke:#4a4e59;stroke-width:4}
+.ex{padding:6px 0}.ex .t{flex:1;display:flex;align-items:center;gap:12px}.ex .t b{font-size:18px}.ex .fg{width:84px;flex:none;border-radius:12px;background:#0b0c0f}
+#sheet .in{max-width:560px;margin:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}#sheet .x{display:block;margin-left:auto;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:2;background:#1c1d23;border-radius:50%;display:grid;place-items:center}
+#sheet h1{font-size:34px;line-height:1.1}#sheet .fg{max-width:420px;margin:-20px auto 6px}#sheet .set{font:700 26px/1.3 "Barlow Semi Condensed",sans-serif}#sheet ol{padding-left:24px;margin:14px 0}#sheet li{padding:4px 0 4px 4px}#sheet li::marker{color:var(--c);font-weight:700}
+.foot{display:grid;gap:10px;margin-top:16px}.lv{padding:12px 10px;border-top:1px solid var(--line)}.lv>b{color:var(--c)}.lv.cur{border:2px solid var(--c);border-radius:16px}.lv p:not(.ar){color:#d5d8de}
 #toast{position:fixed;z-index:9;left:50%;translate:-50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));background:#f4f5f7;color:#08090b;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px)}
 #toast:empty{display:none}#toast button{text-decoration:underline;padding:0 10px}
 </style>
@@ -147,9 +157,11 @@ summary{font:600 21px/1.2 "Barlow Semi Condensed",sans-serif;min-height:30px;cur
 <nav id="nav" aria-label="Bereiche"></nav>
 <dialog id="flow" aria-labelledby="qh"></dialog>
 <video id="me" src="figur-loop.mp4" poster="figur.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<dialog id="sheet"></dialog>
 <dialog id="run" aria-labelledby="rt"><div><button class="x" id="rx" aria-label="Ausblenden, Timer läuft weiter">✕</button><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="100"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100"/></svg><b id="clock" role="timer"></b></div><h1 id="rt"></h1><p id="rf"></p><button class="go" id="rp">Gedanke parken</button><button class="alt" id="re">Fertig für jetzt</button></div></dialog>
 <dialog id="win" aria-labelledby="wh"><div><video id="cheer" src="figur-jubel.mp4" muted playsinline preload="none" aria-hidden="true"></video><h1 id="wh">Stark, Tag eingetragen.</h1><p id="wp"></p><button class="go" id="wx">Weiter</button></div></dialog>
 <div id="toast" role="status"></div>
+<script src="juz-amma.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -158,7 +170,7 @@ const P={hex:'M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z',deen:'M12 6.5C10 5 7 4.500 3.
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const A={deen:{n:'Deen',c:'#2fe08a',key:'quran'},fitness:{n:'Fitness',c:'#ff8a3d',key:'trained'},geld:{n:'Finanzen',c:'#ffd23d',key:'spent'},business:{n:'Business',c:'#5b8cff',key:'step'},fokus:{n:'Fokus',c:'#ff5c8a',key:'social'}};
 const AK=Object.keys(A);
-const EX=[['pull','Klimmzüge',''],['push','Liegestütze',''],['dips','Dips',''],['squat','Kniebeugen',''],['plank','Plank',' s']];
+const EX=[['pull','Klimmzüge',''],['push','Liegestütze',''],['dips','Dips',''],['squat','Kniebeugen',''],['bridge','Beckenheben',''],['plank','Plank',' s']];
 const STAGE=['Idee','Geplant','In Arbeit','Fertig'];
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const TASKS=['Fotografiere ein Alltagsding aus zehn Blickwinkeln.','Schreib zehn schlechte Ideen auf. Die elfte wird gut.','Erkläre dein Business in einem Satz, ohne Fachwort.','Zeichne deinen Tag als Comic mit vier Bildern.','Dreh ein Video von 15 Sekunden mit nur einer Einstellung.','Schreib eine Seite von Hand, ohne abzusetzen.','Geh 20 Minuten ohne Handy raus und merk dir drei Details.','Nimm eine alte Idee und mach das genaue Gegenteil.','Schreib fünf erste Sätze, bei denen du selbst weiterschauen würdest.','Verbinde zwei Dinge auf deinem Tisch zu einem neuen Produkt.','Koch etwas ohne Rezept.','Bau etwas nach, das du bewunderst, und ändere drei Dinge.','Hör einen Ort fünf Minuten lang nur an und beschreib ihn.','Schreib einen Brief an dich in einem Jahr.'];
@@ -228,6 +240,7 @@ const moved=()=>{if(!day(today()).step)setDay(today(),{step:true,auto:true})};
 const unmoved=()=>{const d=day(today());if(d.auto&&!list('todo').some(t=>t.done&&iso(new Date(t.doneAt))===today())){const{step,auto,...x}=d;put('days',today(),x)}};
 const sum=(w,f)=>w.reduce((s,d)=>s+f(d),0);
 /* Punkte: jeder Bereich gibt höchstens 20 am Tag, zusammen 100. Jede Regel ist [Name, Punkte, höchstens, Erklärung] */
+const still=matchMedia('(prefers-reduced-motion:reduce)');
 const MAX=20,memo=new Map(),keep=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
 const monday=k=>add(k,-((dt(k).getDay()+6)%7));
 const rest=k=>{let n=0;for(let d=monday(k);d<=k;d=add(d,1))if(day(d).trained===false)n++;return n};
@@ -236,7 +249,7 @@ function onPlan(k){const g=goal('geld'),R=g.every||7,tot=Math.max(1,diff(g.start
   return keep('saves',()=>list('money').filter(m=>m.type==='save')).reduce((x,m)=>x+(m.date<=k?m.amount:0),0)>=due-.01}
 function rules(a,k){const g=goal(a),d=day(k);if(!g)return[];return{
  deen:()=>[['Koran',Math.round(20*cl((d.quran||0)/g.min)),20,`${d.quran||0} von ${g.min} Minuten`]],
- fitness:()=>{const free=7-g.per,n=rest(k);return[[d.trained===false?'Pausentag':'Training',d.trained||(d.trained===false&&n<=free)?20:0,20,d.trained?'Gemacht':d.trained===false?(n<=free?`${n} von ${free} Pausentagen diese Woche`:'Deine Pausentage für diese Woche sind verbraucht'):`Training oder geplanter Pausentag, ${free} pro Woche`]]},
+ fitness:()=>{const free=7-g.per,n=rest(k),e=(d.ex||[]).length;if(e&&!d.trained&&d.trained!==false)return[['Training',Math.round(20*e/EX.length),20,`${e} von ${EX.length} Übungen`]];return[[d.trained===false?'Pausentag':'Training',d.trained||(d.trained===false&&n<=free)?20:0,20,d.trained?'Gemacht':d.trained===false?(n<=free?`${n} von ${free} Pausentagen diese Woche`:'Deine Pausentage für diese Woche sind verbraucht'):`Training oder geplanter Pausentag, ${free} pro Woche`]]},
  geld:()=>{const e=d.spent!==undefined||keep('outs',()=>new Set(list('money').filter(m=>m.type==='out').map(m=>m.date))).has(k),p=onPlan(k);return[['Ausgaben eingetragen',e?10:0,10,e?'Erledigt':'Auch 0 Euro zählt'],['Sparplan',e&&p?10:0,10,p?(e?'Du liegst im Plan':'Im Plan, zählt sobald du deine Ausgaben einträgst'):'Du liegst hinter deinem Plan']]},
  business:()=>[['Ein Schritt nach vorn',d.step?20:0,20,d.step?'Gemacht':'Eine erledigte Aufgabe reicht']],
  fokus:()=>[['Fokuszeit',Math.round(10*cl((d.focus||0)/g.focus)),10,`${dur(d.focus||0)} von ${dur(g.focus)}`],['Social Media im Limit',d.social!==undefined&&d.social<=g.social?10:0,10,d.social===undefined?`Höchstens ${dur(g.social)}`:`${d.social} Minuten, dein Limit: ${g.social}`]]}[a]()}
@@ -342,6 +355,7 @@ function next(){
   if(d.done)d.done(f);else if(f.id)put('items',f.id,{...M.items[f.id],...f.v});else{addItem({kind:f.key,date:today(),...d.base,...f.v});toast('Gespeichert.')}
 }
 /* close kommt verspätet: ist schon die nächste Frage offen, bleibt sie erhalten */
+$('sheet').addEventListener('close',()=>{if($('sheet').open)return;sh=null;$('sheet').innerHTML=''});
 $('flow').addEventListener('close',()=>{if($('flow').open)return;fl=null;snap()});
 
 let tt;
@@ -392,7 +406,7 @@ function heute(){
   ${any&&miss.length?`<section class="card"><h2>Noch ohne Ziel: ${miss.map(a=>A[a].n).join(', ')}</h2><button class="alt" data-act="setup">Ziele ergänzen</button></section>`:''}
   ${any?trends()+grid():''}</div>
   ${any?(()=>{const z=learned().out[0];return z?`<p style="margin:16px 2px 0">${z}</p>`:''})():''}
-  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>`}`}
+  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20, jede abgehakte Übung zählt anteilig. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>`}`}
 function pace(a,g){
   const from=g.start>today()?g.start:today(),left=Math.max(0,diff(from,g.until||today())),wk=Math.max(1,left/7);
   const r=g.until?(left?(from>today()?`Start am ${fd(from)}, Ziel am ${fd(g.until)}`.replace(/\.$/,''):`Noch ${pl(left,'Tag','Tage')}`):'Dein Datum ist erreicht. Setz ein neues Ziel')+'. ':'';
@@ -403,13 +417,54 @@ function pace(a,g){
   return`Täglich ${dur(g.focus)} Fokus, höchstens ${dur(g.social)} Social Media, ${g.creative}-mal pro Woche kreativ.`}
 const L=(h,btn,act,rows,empty)=>`<section class="card"><div class="head"><h2>${h}</h2><button class="alt" data-act="new" data-k="${act}">${btn}</button></div>${rows.length?`<div class="list">${rows.join('')}</div>`:`<p class="dim">${empty}</p>`}</section>`;
 const del=(id,n)=>`<button class="x" data-act="del" data-id="${id}" aria-label="${esc(n)} löschen">${ico('x')}</button>`;
+/* Koran: Text und Übersetzung liegen in juz-amma.js, Quellen stehen dort und in der App */
+const JUZ=window.JUZ||null,ar=t=>`<p class="ar" lang="ar" dir="rtl">${t}</p>`;
+const SRC='<p class="dim src">Arabisch: Tanzil Project, <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>. Übersetzung: Frank Bubenheim und Dr. Nadeem Elyas, <a href="https://quranenc.com/de/browse/german_bubenheim" target="_blank" rel="noopener">QuranEnc.com</a>, Version 1.1.6.</p>';
+let vv=null,hide=false;
+function verse(h,c){if(!JUZ)return'';const now=Math.min(h.vers+1,c.v),n=Math.min(vv||now,c.v),[bas,V]=JUZ[c.n];
+  return`<div class="vers"><div class="step"><button class="x" data-act="blatt" data-o="-1" aria-label="Vorheriger Vers" ${n<2?'disabled':''}>${ico('back')}</button><b>Vers ${n}${n===now?', dein aktueller':''}</b><button class="x" data-act="blatt" data-o="1" aria-label="Nächster Vers" ${n>=c.v?'disabled':''}>${ico('back')}</button></div><div class="${hide?'zu':''}" ${hide?'aria-hidden="true"':''}>${n===1?ar(bas).replace('"ar"','"ar bas"'):''}${ar(V[n-1][0])}</div><p>${esc(V[n-1][1])}</p><div class="btns"><button class="alt" data-act="decke" aria-pressed="${hide}">${hide?'Arabisch zeigen':'Arabisch verdecken'}</button>${n===now?'':`<button class="alt" data-act="blatt" data-o="0">Zurück zu Vers ${now}</button>`}</div></div>`}
+function reader(n){const[bas,V]=JUZ[n],h=hifz(),at=n===h.cur?h.vers+1:0;return`<h1>${sura(n).name}</h1><p class="dim">Sure ${n}, ${V.length} Verse</p>${ar(bas)}<div class="list">${V.map(([a,d],i)=>`<div class="lv ${i+1===at?'cur':''}"><b>${i+1}</b>${ar(a)}<p>${esc(d)}</p></div>`).join('')}</div>${SRC}`}
+
+/* Übungen: sechs Bewegungen, zusammen alle großen Muskelgruppen */
+const XI={
+ pull:{m:'Rücken, Bizeps, Griff',d:['Häng dich schulterbreit an die Stange, Handflächen nach vorn.','Zieh die Schulterblätter nach unten, dann die Ellbogen Richtung Hüfte.','Kinn über die Stange, danach langsam ganz ablassen.'],x:'Nicht mit den Beinen schwingen.',e:'Spring hoch und lass dich nur langsam ab.',s:'Oben zwei Sekunden halten.',w:'Eine Stange. Ohne Stange: Rudern unter einem stabilen, schweren Tisch.'},
+ push:{m:'Brust, Schultern, Trizeps',d:['Hände etwas breiter als die Schultern, Körper gerade wie ein Brett.','Senk die Brust bis kurz über den Boden, Ellbogen schräg nach hinten.','Drück dich hoch, bis die Arme gestreckt sind.'],x:'Hüfte nicht durchhängen lassen.',e:'Auf den Knien oder mit den Händen auf einer Bank.',s:'Hände eng zusammen oder Füße erhöht.',w:'Nur Boden.'},
+ dips:{m:'Trizeps, untere Brust, Schultern',d:['Stütz dich mit gestreckten Armen auf zwei Barren, Schultern unten.','Lehn dich leicht vor und senk dich, bis die Oberarme waagerecht sind.','Drück dich wieder ganz hoch.'],x:'Nicht tiefer gehen, wenn es in der Schulter zieht.',e:'Hände auf einen festen Stuhl an der Wand, Füße am Boden.',s:'Unten zwei Sekunden halten.',w:'Barren im Park oder ein fester Stuhl.'},
+ squat:{m:'Oberschenkel, Po, Waden',d:['Füße schulterbreit, Zehen leicht nach außen.','Setz dich nach hinten unten, Brust bleibt aufrecht.','Fersen am Boden lassen und wieder hochdrücken.'],x:'Knie nicht nach innen fallen lassen.',e:'Setz dich auf einen Stuhl und steh wieder auf.',s:'Bulgarian Split Squats: ein Fuß hinten auf einer Bank.',w:'Nur Boden.'},
+ bridge:{m:'Po, hintere Oberschenkel, unterer Rücken',d:['Leg dich auf den Rücken, Füße hüftbreit nah am Po.','Drück die Fersen in den Boden und heb die Hüfte.','Oben den Po fest anspannen, langsam ablassen.'],x:'Nicht ins Hohlkreuz drücken. Die Kraft kommt aus dem Po.',e:'Weniger hoch, dafür sauber.',s:'Nur auf einem Bein.',w:'Nur Boden.'},
+ plank:{m:'Bauch, Rumpf, Schultern',d:['Unterarme auf den Boden, Ellbogen unter die Schultern.','Körper gerade von Kopf bis Ferse.','Bauch und Po anspannen, ruhig weiteratmen.'],x:'Hör auf, sobald die Hüfte absackt.',e:'Knie auf dem Boden.',s:'Einen Fuß anheben.',w:'Nur Boden.'}};
+/* Wiederholungen: etwa 60 Prozent vom letzten Test, ohne Test ein sicherer Einstieg */
+function plan(k){const v=list('max')[0]?.[k];if(v===undefined)return{pull:'3 × 3 langsam ablassen',push:'3 × 6',dips:'3 × 5',squat:'3 × 10',bridge:'3 × 10',plank:'3 × 20 Sekunden'}[k];
+  if(k==='plank')return`3 × ${Math.max(10,Math.round(v*.6))} Sekunden`;
+  return v?`3 × ${Math.max(1,Math.round(v*.6))}`:{pull:'3 × 3 langsam ablassen',push:'3 × 6 auf Knien',dips:'3 × 5 am Stuhl',squat:'3 × 5 auf einen Stuhl',bridge:'3 × 5'}[k]}
+/* Vorschau als Strichfigur: Gelenke werden berechnet, damit Arme und Beine gleich lang bleiben. p läuft von 0 (Start) bis 1 (Endlage) */
+const BONE={ua:17,fa:17,th:27,sh:26,to:40};
+function ik(a,b,l,m,side){const x=b[0]-a[0],y=b[1]-a[1],d=Math.min(Math.hypot(x,y),l+m-.01)||.01,q=(l*l-m*m+d*d)/(2*d),h=Math.sqrt(Math.max(0,l*l-q*q))*side;return[a[0]+x/d*q-y/d*h,a[1]+y/d*q+x/d*h]}
+const mix=(a,b,p)=>a+(b-a)*p,off2=(a,w,l)=>[a[0]+Math.cos(w)*l,a[1]+Math.sin(w)*l];
+const POSE={
+ pull(p){const y=mix(56,26,p),H=[80,y+37],P=[];for(const s of[-1,1]){const S=[80+s*13,y],G=[80+s*22,24],K=[80+s*7,H[1]+24];P.push(['l',[[80+s*6,H[1]],K]],['l',[K,[80+s*5,K[1]+13]]],['a',[S,ik(S,G,17,17,s),G]])}
+  return{parts:[...P.slice(0,2),...P.slice(3,5),['t',[[80,y+3],H]],['w',[[67,y],[93,y]]],P[2],P[5]],head:[80,y-15],hot:'aw'}},
+ push(p){const w=-mix(.33,.09,p),A=[24,118],S=off2(A,w,93),H=off2(A,w,53),K=off2(A,w,26),G=[114,125];return{parts:[['l',[[20,125],A,K,H]],['t',[H,S]],['a',[S,ik(S,G,17,17,1),G]]],head:off2(S,w-.12,17),hot:'a'}},
+ dips(p){const S=[mix(80,87,p),mix(40,60,p)],G=[80,73],H=[mix(78,74,p),S[1]+38],K=[H[0]+8,H[1]+22];return{parts:[['l',[H,K,[K[0]-22,K[1]+3]]],['t',[S,H]],['a',[S,ik(S,G,17,17,1),G]]],head:[S[0]+mix(2,5,p),S[1]-16],hot:'a'}},
+ squat(p){const A=[76,122],H=[mix(74,52,p),mix(70,101,p)],S=off2(H,mix(-1.57,-1.02,p),40),K=ik(H,A,27,26,-1),W=mix(1.5,0,p),E=off2(S,W,17);return{parts:[['l',[H,K,A,[86,125]]],['t',[H,S]],['a',[S,E,off2(E,W-.05,16)]]],head:off2(S,mix(-1.5,-1.15,p),17),hot:'l'}},
+ bridge(p){const S=[34,120],H=off2(S,mix(-.03,-.5,p),40),A=[100,121];return{parts:[['a',[S,[52,125],[68,126]]],['l',[H,ik(H,A,27,26,-1),A,[109,125]]],['t',[S,H]]],head:[17,118],hot:'lt'}},
+ plank(p){const w=-mix(.155,.175,p),A=[24,118],S=off2(A,w,93),H=off2(A,w,53);return{parts:[['l',[[20,125],A,H]],['t',[H,S]],['a',[S,[116,124],[133,125]]]],head:off2(S,w-.1,17),hot:'t'}}};
+const PROP={pull:'<path d="M36 24h88"/>',push:'',dips:'<path d="M46 76h68M52 76v52M108 76v52"/>',squat:'',bridge:'',plank:''};
+function figure(k,live){const F=live&&!still.matches?[0,.04,.15,.32,.5,.68,.85,.96,1]:[k==='pull'||k==='bridge'?1:k==='plank'?0:.85],P=F.map(p=>POSE[k](p)),n=v=>v.toFixed(1),line=l=>'M'+l.map(q=>n(q[0])+' '+n(q[1])).join('L'),loop=v=>[...v,v[v.length-1],...[...v].reverse(),v[0]].join(';');
+  const an=(at,v)=>P.length>1?`<animate attributeName="${at}" dur="${k==='plank'?4:3.4}s" repeatCount="indefinite" values="${loop(v)}"/>`:'';
+  return`<svg class="fg" viewBox="${live?'0 0 160 136':'8 0 144 136'}" aria-hidden="true"><g class="pr">${PROP[k]}${k==='pull'?'':'<path d="M6 130h148"/>'}</g>${P[0].parts.map(([c,l],i)=>`<path class="b-${c} ${P[0].hot.includes(c)?'hot':''}" d="${line(l)}">${an('d',P.map(q=>line(q.parts[i][1])))}</path>`).join('')}<circle r="9" cx="${n(P[0].head[0])}" cy="${n(P[0].head[1])}">${an('cx',P.map(q=>n(q.head[0])))}${an('cy',P.map(q=>n(q.head[1])))}</circle></svg>`}
+function exercise(k){const i=EX.findIndex(e=>e[0]===k),x=XI[k],on=(day(today()).ex||[]).includes(k),nx=EX[i+1];
+  return`${figure(k,1)}<h1>${EX[i][1]}</h1><p class="set">${plan(k)}</p><p>Trainiert: <span style="color:var(--c)">${x.m}</span></p><ol>${x.d.map(t=>`<li>${t}</li>`).join('')}</ol><div class="list">${[['Achte darauf',x.x],['Leichter',x.e],['Schwerer',x.s],['Du brauchst',x.w]].map(([a,b])=>`<div class="row"><div><span class="dim">${a}</span><br>${b}</div></div>`).join('')}</div><div class="foot"><button class="go" data-act="exo" data-k="${k}" aria-pressed="${on}">${on?'Erledigt ✓':'Als erledigt abhaken'}</button>${nx?`<button class="alt" data-act="ex" data-k="${nx[0]}">Weiter: ${nx[1]}</button>`:''}</div>`}
+/* Blatt für Übung oder Sure */
+let sh=null;
+function sheet(o,keepPos){const D=$('sheet');if(o)sh=o;if(!sh)return;D.style.setProperty('--c',A[sh.k?'fitness':'deen'].c);D.innerHTML=`<div class="in"><button class="x" data-act="zu" aria-label="Schließen">${ico('x')}</button>${sh.k?exercise(sh.k):reader(sh.n)}</div>`;if(!D.open)D.showModal();if(!keepPos)D.scrollTop=0;if(sh.n&&!keepPos&&sh.n===hifz().cur&&hifz().vers)D.querySelector('.cur')?.scrollIntoView({block:'center'})}
 const X={
  deen(){const h=hifz(),c=sura(h.cur),all=h.done.length>=37,rep=h.done.length?sura(h.done[Math.floor(dt(today())/864e5)%h.done.length]):null,after=SU.map((_,i)=>i+78).filter(n=>n>h.cur),open=after.some(n=>!h.done.includes(n));
-  return`<section class="card"><div class="head"><h2>Auswendig lernen</h2><button class="alt" data-act="new" data-k="sure">Sure ändern</button></div>${all?'<div class="big">Juz Amma komplett</div>':`<div class="big">${c.name}</div><p>Sure ${c.n}, ${h.vers} von ${c.v} Versen</p><div class="bar big"><i style="width:${h.vers/c.v*100}%"></i></div><div class="btns"><button class="alt" data-act="vers" data-o="1" style="background:var(--c);color:#050607">Vers ${h.vers+1} sitzt</button>${h.vers?'<button class="alt" data-act="vers" data-o="-1">Einen zurück</button>':''}</div>`}${rep?`<p>Heute wiederholen: <b>${rep.name}</b></p>`:''}</section>
-  <details class="card" id="juz" ${juz?'open':''}><summary>Juz Amma: ${h.done.length} von 37 Suren</summary>${open&&after.length?`<button class="alt" data-act="after">Sure ${h.cur+1} bis 114 kann ich schon</button>`:''}<p class="dim">Antippen, was du schon kannst.</p><div class="chips suren">${[...SU].map((x,i)=>i+78).reverse().map(n=>`<button data-act="sura" data-n="${n}" aria-pressed="${h.done.includes(n)}" class="${n===h.cur&&!all?'cur':''}">${sura(n).name}</button>`).join('')}</div></details>`},
- fitness(){const m=list('max'),z=m[0],a=m[m.length-1];
-  const plan=(k,v)=>k==='plank'?`3 × ${Math.max(10,Math.round(v*.6))} s`:v?`3 × ${Math.max(1,Math.round(v*.6))}`:{pull:'3 × 3 langsam ablassen',push:'3 × 6 auf Knien',dips:'3 × 5 am Stuhl',squat:'3 × 8'}[k];
-  return`<section class="card"><div class="head"><h2>Dein nächstes Training</h2><button class="alt" data-act="new" data-k="max">${z?'Neu testen':'Test starten'}</button></div>${z?`<table><thead><tr><th>Übung</th><th>Bestwert</th><th>Training</th></tr></thead><tbody>${EX.map(([k,n,u])=>{const best=Math.max(...m.map(x=>x[k]||0)),up=best-(a[k]||0);return`<tr><td>${n}</td><td>${best}${u}${up>0?` <span style="color:var(--c)">+${up}</span>`:''}</td><td>${plan(k,z[k]||0)}</td></tr>`}).join('')}</tbody></table><p class="dim">Letzter Test: ${fd(z.date)}. ${diff(z.date,today())>=14?'Zeit für einen neuen Test.':'Zwischen den Sätzen 2 Minuten Pause, zwischen den Trainings ein Tag.'} Bei Schmerzen aufhören.</p>`:'<p class="dim">Teste einmal, was du heute schaffst. Daraus berechnet die App Sätze und Wiederholungen für deinen Einstieg.</p>'}</section>`},
+  return`<section class="card"><div class="head"><h2>Auswendig lernen</h2><button class="alt" data-act="new" data-k="sure">Sure ändern</button></div>${all?'<div class="big">Juz Amma komplett</div>':`<div class="big">${c.name}</div><p>Sure ${c.n}, ${h.vers} von ${c.v} Versen</p><div class="bar big"><i style="width:${h.vers/c.v*100}%"></i></div>${verse(h,c)}<div class="btns"><button class="alt" data-act="vers" data-o="1" style="background:var(--c);color:#050607">Vers ${h.vers+1} sitzt</button>${h.vers?'<button class="alt" data-act="vers" data-o="-1">Einen zurück</button>':''}${JUZ?`<button class="alt" data-act="lesen" data-n="${c.n}">Ganze Sure</button>`:''}</div>`}${rep?`<div class="row"><div>Heute wiederholen<br><b>${rep.name}</b></div>${JUZ?`<button class="alt" data-act="lesen" data-n="${rep.n}">Lesen</button>`:''}</div>`:''}</section>
+  <details class="card" id="juz" ${juz?'open':''}><summary>Juz Amma: ${h.done.length} von 37 Suren</summary>${open&&after.length?`<button class="alt" data-act="after">Sure ${h.cur+1} bis 114 kann ich schon</button>`:''}<p class="dim">Antippen, was du schon kannst.</p><div class="chips suren">${[...SU].map((x,i)=>i+78).reverse().map(n=>`<button data-act="sura" data-n="${n}" aria-pressed="${h.done.includes(n)}" class="${n===h.cur&&!all?'cur':''}">${sura(n).name}</button>`).join('')}</div>${JUZ?SRC:''}</details>`},
+ fitness(){const m=list('max'),z=m[0],on=day(today()).ex||[],n=on.length;
+  return`<section class="card"><div class="head"><h2>Dein Training</h2><span>${n} von ${EX.length} Übungen</span></div><div class="bar big"><i style="width:${n/EX.length*100}%"></i></div><div class="list">${EX.map(([k,x])=>`<div class="row ex"><button class="t" data-act="ex" data-k="${k}" aria-label="${x}: Vorschau öffnen">${figure(k)}<span><b>${x}</b><br>${plan(k)}<br><span class="dim">${XI[k].m}</span></span></button><button class="tick" data-act="exo" data-k="${k}" aria-pressed="${on.includes(k)}" aria-label="${x} erledigt"></button></div>`).join('')}</div><p class="dim">Tipp auf eine Übung, dann siehst du, wie sie geht. Zwischen den Sätzen etwa 90 Sekunden Pause, zwischen den Trainings ein Tag. Bei Schmerzen aufhören.</p></section>
+  <section class="card"><div class="head"><h2>Deine Bestwerte</h2><button class="alt" data-act="new" data-k="max">${z?'Neu testen':'Test starten'}</button></div>${z?`<div class="list">${EX.map(([k,x,u])=>{const v=m.map(q=>q[k]).filter(q=>q!==undefined);if(!v.length)return'';const best=Math.max(...v),up=best-v[v.length-1];return`<div class="row"><div>${x}</div><b>${best}${u}${up>0?` <span style="color:var(--c)">+${up}</span>`:''}</b></div>`}).join('')}</div><p class="dim">Letzter Test: ${fd(z.date).replace(/\.$/,'')}.${diff(z.date,today())>=14?' Zeit für einen neuen Test.':''}</p>`:'<p class="dim">Teste einmal, was du am Stück schaffst. Dann passt die App die Wiederholungen oben an dich an.</p>'}</section>`},
  geld(){const g=goal('geld'),s=saved(),t=today(),ms=t.slice(0,8)+'01',i=cash('in',ms,t),o=cash('out',ms,t),pct=Math.round(cl(s/g.amount)*100);
   const r=[...list('money').map(m=>({d:m.date,a:m.amount,t:m.type,n:m.note,id:m.id,at:m.at})),...Object.values(M.days).filter(d=>d.spent).map(d=>({d:d.date,a:d.spent,t:'out',n:'Check-in',at:0}))].sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
   const N={out:'Ausgegeben',in:'Eingenommen',save:'Gespart'};
@@ -452,7 +507,7 @@ function area(a){
   const g=goal(a),s=g?pts(a,today()):null,len=Math.PI*90;
   const arc=`<div class="arc"><svg viewBox="0 0 200 108" aria-hidden="true"><g fill="none" stroke-width="8" stroke-linecap="round"><path d="M10 102a90 90 0 01180 0" stroke="#ffffff1f"/>${s?`<path d="M10 102a90 90 0 01180 0" stroke="var(--c)" stroke-dasharray="${len*s/MAX} 999" style="filter:drop-shadow(0 0 6px var(--c))"/>`:''}</g></svg><div class="fit" aria-hidden="true"></div><div class="val"><b>${s===null?'–':s}</b>von 20 heute</div></div>`;
   if(!g)return`<div class="top"><h1>${A[a].n}</h1></div>${arc}<div class="goal"><h2>Noch kein Ziel</h2><p>${pl(GQ[a].length,'Frage','Fragen')}, dann steht es.</p></div><div style="max-width:420px;margin:auto"><button class="go" data-act="goal" data-a="${a}">Ziel festlegen</button></div>`;
-  return`<div class="top"><h1>${A[a].n}</h1><button class="alt" data-act="goal" data-a="${a}" aria-expanded="${edit}">${edit?'Fertig':'Ziel ändern'}</button></div>${arc}<div class="goal"><h2>${esc(g.what||'Klarer Kopf, weniger Scrollen')}</h2><p>${esc(pace(a,g))}</p></div>${edit?fields(a):''}<div style="max-width:420px;margin:auto"><button class="go" data-act="area" data-a="${a}" data-d="${today()}">${day(today())[A[a].key]===undefined?'Heute eintragen':'Heute ändern'}</button></div><div class="cols"><section class="card"><h2>Deine Punkte heute</h2><div class="list">${rules(a,today()).map(([n,x,m,t])=>`<div class="row"><div>${n}<p>${t}</p></div><b style="font-size:22px;white-space:nowrap${x?';color:var(--c)':''}">${x} von ${m}</b></div>`).join('')}</div></section>${trend(a)}${X[a]()}${grid(a)}</div>`}
+  return`<div class="top"><h1>${A[a].n}</h1><button class="alt" data-act="goal" data-a="${a}" aria-expanded="${edit}">${edit?'Fertig':'Ziel ändern'}</button></div>${arc}<div class="goal"><h2>${esc(g.what||'Klarer Kopf, weniger Scrollen')}</h2><p>${esc(pace(a,g))}</p></div>${edit?fields(a):''}<div style="max-width:420px;margin:auto"><button class="go" data-act="area" data-a="${a}" data-d="${today()}">${day(today())[A[a].key]===undefined?'Heute eintragen':'Heute ändern'}</button></div><div class="cols">${a==='deen'||a==='fitness'?X[a]():''}<section class="card"><h2>Deine Punkte heute</h2><div class="list">${rules(a,today()).map(([n,x,m,t])=>`<div class="row"><div>${n}<p>${t}</p></div><b style="font-size:22px;white-space:nowrap${x?';color:var(--c)':''}">${x} von ${m}</b></div>`).join('')}</div></section>${trend(a)}${a==='deen'||a==='fitness'?'':X[a]()}${grid(a)}</div>`}
 function render(){
   memo.clear();
   $('nav').innerHTML=['heute',...AK].map(t=>`<button data-tab="${t}" ${t===tab?'aria-current="page"':''} style="--a:${A[t]?.c||'#fff'}">${ico(t==='heute'?'hex':t)}${A[t]?.n||'Heute'}</button>`).join('');
@@ -474,7 +529,12 @@ const ACT={
  delm(d){const m=monies().find(x=>x.id===d.id);putMoney(d.id,null);toast('Gelöscht.',()=>putMoney(d.id,m))},
  cash(d){open('money',{type:d.k,neg:!!d.neg},{date:today()})},
  cashed(d){const m=monies().find(x=>x.id===d.id);open('money',{id:d.id,type:m.type,neg:m.amount<0},{amount:Math.abs(m.amount),note:m.note,date:m.date})},
- vers(d){setVers(Math.max(0,hifz().vers+ +d.o))},
+ ex(d){sheet({k:d.k})},lesen(d){sheet({n:+d.n})},zu(){$('sheet').close()},decke(){hide=!hide;render()},
+ blatt(d){const h=hifz(),v=sura(h.cur).v,now=Math.min(h.vers+1,v),n=+d.o?Math.max(1,Math.min(v,(vv||now)+ +d.o)):now;vv=n===now?null:n;render()},
+ exo(d){const t=today(),{trained,autoT,...o}=day(t),l=o.ex||[],on=!l.includes(d.k),ex=on?[...l,d.k]:l.filter(x=>x!==d.k),all=ex.length===EX.length,open=$('sheet').open;
+  put('days',t,{...o,date:t,ex,...(trained===true&&!autoT?{trained}:all?{trained:true,autoT:true}:trained===false&&!on?{trained}:{})});
+  if(on&&all){if(open)$('sheet').close();party();toast('Training komplett. Stark!')}else if(open)sheet(null,1)},
+ vers(d){vv=null;setVers(Math.max(0,hifz().vers+ +d.o))},
  after(){const h=hifz(),old=M.items.hifz;put('items','hifz',{...h,done:[...new Set([...h.done,...SU.map((_,i)=>i+78).filter(n=>n>h.cur)])].sort((a,b)=>a-b)});toast('Eingetragen.',()=>put('items','hifz',old||hifz0()))},
  sura(d){const h=hifz(),n=+d.n,has=h.done.includes(n);if(!has&&n===h.cur)return setVers(sura(n).v);put('items','hifz',{...h,done:has?h.done.filter(x=>x!==n):[...h.done,n].sort((a,b)=>a-b)})},
  view(d){view=d.v;off=0;render()},
@@ -505,7 +565,7 @@ function openDay(d,a){const v={};(a?[a]:AK).flatMap(x=>dayQ(x,d)).forEach(q=>{if
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tab)go(b.dataset.tab);else if(b.dataset.act&&ready)ACT[b.dataset.act](b.dataset)});
 
 /* Figur: steht auf Heute, trägt in jedem Reiter ein eigenes Outfit, jubelt nach dem Check-in */
-const still=matchMedia('(prefers-reduced-motion:reduce)'),me=$('me'),play=v=>{if(!still.matches)v.play().catch(()=>{})};
+const me=$('me'),play=v=>{if(!still.matches)v.play().catch(()=>{})};
 me.remove();
 const fits={};
 /* Standbild steht sofort, der Clip übernimmt, sobald er wirklich läuft */
