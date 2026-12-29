@@ -435,7 +435,7 @@ const XI={
  bridge:{m:'Po, hintere Oberschenkel, unterer Rücken',d:['Leg dich auf den Rücken, Füße hüftbreit nah am Po.','Drück die Fersen in den Boden und heb die Hüfte.','Oben den Po fest anspannen, langsam ablassen.'],x:'Nicht ins Hohlkreuz drücken. Die Kraft kommt aus dem Po.',e:'Weniger hoch, dafür sauber.',s:'Nur auf einem Bein.',w:'Nur Boden.'},
  plank:{m:'Bauch, Rumpf, Schultern',d:['Unterarme auf den Boden, Ellbogen unter die Schultern.','Körper gerade von Kopf bis Ferse.','Bauch und Po anspannen, ruhig weiteratmen.'],x:'Hör auf, sobald die Hüfte absackt.',e:'Knie auf dem Boden.',s:'Einen Fuß anheben.',w:'Nur Boden.'}};
 /* Wiederholungen: selbst eingestellt geht vor, dann 75 Prozent vom letzten Test, sonst der Startwert */
-const START={pull:8,push:12,dips:10,squat:15,bridge:10,plank:20},NULLT={pull:[3,'langsam ablassen'],push:[6,'auf Knien'],dips:[5,'am Stuhl'],squat:[5,'auf einen Stuhl'],bridge:[5,''],plank:[10,'']},by=k=>k==='pull'||k==='dips'?1:5;
+const START={pull:8,push:15,dips:10,squat:15,bridge:10,plank:20},NULLT={pull:[3,'langsam ablassen'],push:[6,'auf Knien'],dips:[5,'am Stuhl'],squat:[5,'auf einen Stuhl'],bridge:[5,''],plank:[10,'']},by=k=>k==='pull'||k==='dips'?1:5;
 function reps(k){const own=M.items.reps?.[k],v=list('max')[0]?.[k];if(own)return[own,''];if(v===undefined)return[START[k],''];return v?[Math.max(k==='plank'?10:1,Math.round(v*.75)),'']:NULLT[k]}
 function plan(k){const[n,t]=reps(k);return`3 × ${n}${k==='plank'?' Sekunden':''}${t?' '+t:''}`}
 /* Vorschau als Strichfigur: Gelenke werden berechnet, damit Arme und Beine gleich lang bleiben. p läuft von 0 (Start) bis 1 (Endlage) */
@@ -523,7 +523,7 @@ function render(){
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
 let juz=false,edit=false,fresh=null,seek=null;
-const VER=24;
+const VER=25;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
  update(){document.querySelectorAll('[data-act=update]').forEach(b=>{b.textContent='Lädt …';b.disabled=true});fresh?.()},
