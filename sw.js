@@ -1,7 +1,10 @@
-/* Offline: alles einmal laden, danach aus dem Cache. Bei Änderungen V erhöhen. */
-const V='ziele-22';
+/* Offline: alles einmal laden, danach aus dem Cache. Bei Änderungen V hier und VER in index.html erhöhen. */
+const V='ziele-23';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','juz-amma.js','amiri-quran.woff2','figur.jpg','figur-loop.mp4','figur-jubel.mp4',...['deen','fitness','geld','business','fokus'].flatMap(a=>[`figur-${a}.jpg`,`figur-${a}.mp4`])];
-addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
+/* Bilder, Videos und Schrift aus der alten Version übernehmen, damit Updates klein bleiben. Ändert sich so eine Datei, braucht sie einen neuen Namen. */
+addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),neu=[],alt=(await caches.keys()).filter(k=>k.startsWith('ziele-')&&k!==V);
+  await Promise.all(FILES.map(async f=>{if(/\.(jpg|png|mp4|woff2)$/.test(f))for(const k of alt){const h=await(await caches.open(k)).match(f);if(h&&h.status===200)return c.put(f,h)}neu.push(f)}));
+  await c.addAll(neu.map(f=>new Request(f,{cache:'reload'})))})()));
 /* Neue Version wartet, bis in der App auf den Update-Knopf getippt wird */
 addEventListener('message',e=>{if(e.data==='update')skipWaiting()});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ziele-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));

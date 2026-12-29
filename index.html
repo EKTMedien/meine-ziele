@@ -406,7 +406,7 @@ function heute(){
   ${any&&miss.length?`<section class="card"><h2>Noch ohne Ziel: ${miss.map(a=>A[a].n).join(', ')}</h2><button class="alt" data-act="setup">Ziele ergänzen</button></section>`:''}
   ${any?trends()+grid():''}</div>
   ${any?(()=>{const z=learned().out[0];return z?`<p style="margin:16px 2px 0">${z}</p>`:''})():''}
-  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20, jede abgehakte Übung zählt anteilig. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>`}`}
+  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20, jede abgehakte Übung zählt anteilig. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>${seek?`<div class="head" style="margin-top:14px"><span class="dim">Version ${VER}</span><button class="alt" data-act="${fresh?'update':'seek'}">${fresh?'Jetzt aktualisieren':'Nach Update suchen'}</button></div>`:''}`}`}
 function pace(a,g){
   const from=g.start>today()?g.start:today(),left=Math.max(0,diff(from,g.until||today())),wk=Math.max(1,left/7);
   const r=g.until?(left?(from>today()?`Start am ${fd(from)}, Ziel am ${fd(g.until)}`.replace(/\.$/,''):`Noch ${pl(left,'Tag','Tage')}`):'Dein Datum ist erreicht. Setz ein neues Ziel')+'. ':'';
@@ -521,10 +521,12 @@ function render(){
 }
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
-let juz=false,edit=false,fresh=null;
+let juz=false,edit=false,fresh=null,seek=null;
+const VER=23;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
- update(){const b=document.querySelector('[data-act=update]');b.textContent='Lädt …';b.disabled=true;fresh?.()},
+ update(){document.querySelectorAll('[data-act=update]').forEach(b=>{b.textContent='Lädt …';b.disabled=true});fresh?.()},
+ seek(){seek?.()},
  save(){navigator.clipboard.writeText(JSON.stringify(M)).then(()=>toast('Kopiert. Füg es zum Beispiel in deine Notizen ein.'),()=>toast('Kopieren geht hier nicht.'))},
  delm(d){const m=monies().find(x=>x.id===d.id);putMoney(d.id,null);toast('Gelöscht.',()=>putMoney(d.id,m))},
  cash(d){open('money',{type:d.k,neg:!!d.neg},{date:today()})},
@@ -615,6 +617,11 @@ function updates(){const w=navigator.serviceWorker;if(!w)return;let tap=false,la
   w.register('sw.js').then(r=>{
     const show=()=>{if(r.waiting&&r.active){fresh=()=>{tap=true;ls.set('ziele-neu',1);r.waiting?r.waiting.postMessage('update'):location.reload()};if(!document.querySelector('dialog[open]'))render()}};
     const watch=()=>{const n=r.installing;n?.addEventListener('statechange',()=>{if(n.state==='installed')show()})};
+    /* Von Hand suchen: sagt immer, was los ist */
+    seek=async()=>{toast('Suche nach Updates …');try{await r.update()}catch{return toast('Keine Verbindung. Versuch es mit Internet noch mal.')}
+      last=Date.now();const n=r.installing;if(n){toast('Update wird geladen …');n.addEventListener('statechange',()=>{if(n.state==='installed')toast('Update ist bereit. Tipp auf „Update verfügbar“.');if(n.state==='redundant')toast('Das Laden hat nicht geklappt. Versuch es noch mal.')})}
+      else if(r.waiting){show();toast('Update ist bereit. Tipp auf „Update verfügbar“.')}else toast(`Du hast die neueste Version: ${VER}.`)};
+    if(!document.querySelector('dialog[open]'))render();
     show();watch();r.addEventListener('updatefound',watch);
     const check=()=>{last=Date.now();r.update().catch(()=>{})};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4)check()});setInterval(()=>{if(!document.hidden)check()},18e5)
