@@ -525,7 +525,7 @@ function render(){
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
 let juz=false,edit=false,fresh=null,seek=null;
-const VER=26;
+const VER=27;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
  update(){document.querySelectorAll('[data-act=update]').forEach(b=>{b.textContent='Lädt …';b.disabled=true});fresh?.()},
@@ -652,7 +652,8 @@ let kann=null;
 const kontoBox=h=>{const D=$('konto');D.style.setProperty('--c','#2fe08a');D.innerHTML=`<form><div class="head"><button type="button" class="x" data-k="zu" aria-label="Schließen">${ico('x')}</button></div><div class="q">${h}</div></form>`;if(!D.open)D.showModal();D.querySelector('[data-k=zu]').onclick=()=>D.close();D.querySelector('form').onsubmit=e=>e.preventDefault();return D};
 function kontoAuf(){const s=cloud.stand();
  if(s.an){const D=kontoBox(`<h1 id="kh">Dein Konto</h1><p>${esc(s.mail)}</p><p id="ks">${cloudText()}</p><p>Dieselbe Anmeldung gilt auch in Tadabbur.</p><button type="button" class="alt" data-k="ab">Auf diesem Gerät abmelden</button><p>Deine Einträge bleiben dabei auf dem Gerät und in der Cloud.</p>`);
-  D.querySelector('[data-k=ab]').onclick=()=>{cloud.abmelden();D.close();toast('Abgemeldet.')};return}
+  D.querySelector('[data-k=ab]').onclick=()=>{const F=kontoBox(`<h1 id="kh">Wirklich abmelden?</h1><p>Bist du sicher, dass du dich auf diesem Gerät abmelden willst?</p><p>Deine Einträge bleiben auf dem Gerät und in der Cloud.</p><button type="button" class="go" data-k="nein">Nein</button><button type="button" class="alt" data-k="ja">Ja, abmelden</button>`);
+   F.querySelector('[data-k=nein]').onclick=kontoAuf;F.querySelector('[data-k=ja]').onclick=()=>{cloud.abmelden();F.close();toast('Abgemeldet.')}};return}
  const D=kontoBox(`<h1 id="kh">Überall derselbe Stand</h1><p>Melde dich auf iPhone, iPad und Mac einmal an. Fang mit dem Gerät an, auf dem dein aktueller Stand ist.</p><input id="km" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-Mail" aria-label="E-Mail"><input id="kp" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort"><p class="err" role="alert"></p><button class="go">Anmelden</button><button type="button" class="alt" data-k="neu">Passwort vergessen</button>`);
  const err=D.querySelector('.err'),b=D.querySelector('.go');
  D.querySelector('form').onsubmit=async e=>{e.preventDefault();const m=$('km').value,p=$('kp').value;if(!m||!p)return err.textContent='Trag beides ein.';b.disabled=true;b.textContent='Moment …';err.textContent='';
