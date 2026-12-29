@@ -1,6 +1,6 @@
 /* Offline: alles einmal laden, danach aus dem Cache. Bei Änderungen V hier und VER in index.html erhöhen. */
-const V='ziele-25';
-const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','juz-amma.js','amiri-quran.woff2','figur.jpg','figur-loop.mp4','figur-jubel.mp4',...['deen','fitness','geld','business','fokus'].flatMap(a=>[`figur-${a}.jpg`,`figur-${a}.mp4`])];
+const V='ziele-26';
+const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png','juz-amma.js','abgleich.js','amiri-quran.woff2','figur.jpg','figur-loop.mp4','figur-jubel.mp4',...['deen','fitness','geld','business','fokus'].flatMap(a=>[`figur-${a}.jpg`,`figur-${a}.mp4`])];
 /* Bilder, Videos und Schrift aus der alten Version übernehmen, damit Updates klein bleiben. Ändert sich so eine Datei, braucht sie einen neuen Namen. */
 addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),neu=[],alt=(await caches.keys()).filter(k=>k.startsWith('ziele-')&&k!==V);
   await Promise.all(FILES.map(async f=>{if(/\.(jpg|png|mp4|woff2)$/.test(f))for(const k of alt){const h=await(await caches.open(k)).match(f);if(h&&h.status===200)return c.put(f,h)}neu.push(f)}));

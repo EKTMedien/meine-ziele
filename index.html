@@ -159,10 +159,12 @@ summary{font:600 21px/1.2 "Barlow Semi Condensed",sans-serif;min-height:30px;cur
 <dialog id="flow" aria-labelledby="qh"></dialog>
 <video id="me" src="figur-loop.mp4" poster="figur.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <dialog id="sheet"></dialog>
+<dialog id="konto" aria-labelledby="kh"></dialog>
 <dialog id="run" aria-labelledby="rt"><div><button class="x" id="rx" aria-label="Ausblenden, Timer läuft weiter">✕</button><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" pathLength="100"/><circle id="ring" cx="60" cy="60" r="54" pathLength="100"/></svg><b id="clock" role="timer"></b></div><h1 id="rt"></h1><p id="rf"></p><button class="go" id="rp">Gedanke parken</button><button class="alt" id="re">Fertig für jetzt</button></div></dialog>
 <dialog id="win" aria-labelledby="wh"><div><video id="cheer" src="figur-jubel.mp4" muted playsinline preload="none" aria-hidden="true"></video><h1 id="wh">Stark, Tag eingetragen.</h1><p id="wp"></p><button class="go" id="wx">Weiter</button></div></dialog>
 <div id="toast" role="status"></div>
 <script src="juz-amma.js"></script>
+<script src="abgleich.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -397,7 +399,7 @@ function heute(){
   const card=!any?`<h2>Fünf Bereiche, klare Ziele</h2><p class="dim">Du beantwortest kurze Fragen. Daraus wird für jeden Bereich ein Ziel mit Zahl und Datum.</p><button class="go" data-act="setup">Ziele festlegen</button>`
    :!day(t).done?`<h2>Wie lief dein Tag?</h2><p class="dim">Eine Frage nach der anderen, in etwa einer Minute.</p><button class="go" data-act="day" data-d="${t}">Check-in starten</button>`
    :`<h2>Heute ist eingetragen</h2><p class="dim">${day(t).top?'Morgen auf jeden Fall: '+esc(day(t).top):'Morgen geht es weiter.'}</p><button class="alt" data-act="day" data-d="${t}">Antworten ändern</button>`;
-  return`<div class="top"><h1>Meine Ziele</h1>${fresh?'<button class="alt" data-act="update" style="background:#fff;color:#050607">Update verfügbar</button>':`<span class="dim">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span>`}</div>${SEG()}${view!=='heute'?verlauf():`${any&&!M.items.neustart&&Object.keys(M.days).length?'<section class="card" style="margin-top:12px"><h2>Neues Punktesystem</h2><p>Jeder Bereich gibt jetzt höchstens 20 Punkte am Tag. Willst du frisch bei null anfangen? Deine Ziele bleiben.</p><div class="btns"><button class="alt" data-act="new" data-k="reset" style="background:#fff;color:#050607">Bei null anfangen</button><button class="alt" data-act="later">Einträge behalten</button></div></section>':''}
+  return`<div class="top"><h1>Meine Ziele</h1>${fresh?'<button class="alt" data-act="update" style="background:#fff;color:#050607">Update verfügbar</button>':cloud&&!cloud.stand().an?'<button class="alt" data-act="konto">Anmelden</button>':`<span class="dim">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span>`}</div>${SEG()}${view!=='heute'?verlauf():`${any&&!M.items.neustart&&Object.keys(M.days).length?'<section class="card" style="margin-top:12px"><h2>Neues Punktesystem</h2><p>Jeder Bereich gibt jetzt höchstens 20 Punkte am Tag. Willst du frisch bei null anfangen? Deine Ziele bleiben.</p><div class="btns"><button class="alt" data-act="new" data-k="reset" style="background:#fff;color:#050607">Bei null anfangen</button><button class="alt" data-act="later">Einträge behalten</button></div></section>':''}
   <div class="tree fig"><div id="slot"></div><div class="spine"></div><div class="hex"><svg viewBox="0 0 100 108" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><g stroke-linejoin="round" stroke-width="12"><path d="M50 8l39 22v48L50 100 11 78V30z" fill="var(--c)" stroke="var(--c)"/><path d="M50 8l39 22v48L50 100 11 78V30z" fill="url(#hg)"/></g></svg><b>${s===null?'–':s}<small>von 100</small></b></div>
   <div class="limbs">${AK.map(a=>{const x=goal(a)?pts(a,t):null;return`<button class="limb" data-tab="${a}" style="--a:${A[a].c}"><span>${ico(a)}${A[a].n}<b>${x===null?'–':`${x}<small>/20</small>`}</b></span><div class="bar"><i style="width:${(x||0)*5}%"></i></div></button>`}).join('')}</div></div>
   ${any?(()=>{const L=level(),k=serie();return`<section class="lvl"><b>Level ${L.n}</b><div class="bar big"><i style="width:${L.x/L.of*100}%"></i></div><span>${L.x} von ${L.of} Punkten</span><p>${k?pl(k,'Tag','Tage')+' in Serie':'Heute startet deine Serie'}</p></section>`})():''}
@@ -407,7 +409,7 @@ function heute(){
   ${any&&miss.length?`<section class="card"><h2>Noch ohne Ziel: ${miss.map(a=>A[a].n).join(', ')}</h2><button class="alt" data-act="setup">Ziele ergänzen</button></section>`:''}
   ${any?trends()+grid():''}</div>
   ${any?(()=>{const z=learned().out[0];return z?`<p style="margin:16px 2px 0">${z}</p>`:''})():''}
-  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20, jede abgehakte Übung zählt anteilig. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>${seek?`<div class="head" style="margin-top:14px"><span class="dim">Version ${VER}</span><button class="alt" data-act="${fresh?'update':'seek'}">${fresh?'Jetzt aktualisieren':'Nach Update suchen'}</button></div>`:''}`}`}
+  ${any?`<details class="card" style="margin-top:14px"><summary>So funktionieren die Punkte</summary><p>Jeder Bereich gibt höchstens 20 Punkte am Tag, zusammen sind es 100. Jeden Tag geht es bei 0 los.</p><div class="list">${[['deen',g=>`${g.min} Minuten Koran: 20. Die Hälfte gibt 10.`],['fitness',g=>`Training: 20, jede abgehakte Übung zählt anteilig. Bis zu ${7-g.per} Pausentage pro Woche zählen genauso.`],['geld',()=>'Ausgaben eingetragen: 10. Dazu im Sparplan: noch 10.'],['business',()=>'Eine Aufgabe erledigt oder einen Schritt gemacht: 20.'],['fokus',g=>`${dur(g.focus)} Fokus: 10. Social Media höchstens ${dur(g.social)}: 10.`]].filter(([a])=>goal(a)).map(([a,f])=>`<div class="row"><div><b style="color:${A[a].c}">${A[a].n}</b><p>${f(goal(a))}</p></div></div>`).join('')}</div><p>Alle 500 Punkte steigst du ein Level auf.</p></details>`:''}<div class="btns"><button class="alt" data-act="save">Daten kopieren</button><button class="alt" data-act="new" data-k="load">Daten einfügen</button>${any?'<button class="alt" data-act="new" data-k="reset">Bei null anfangen</button>':''}</div>${cloud?`<div class="head" style="margin-top:14px"><span class="dim" id="cs">${cloudText()}</span><button class="alt" data-act="konto">${cloud.stand().an?'Konto':'Anmelden'}</button></div>`:''}${seek?`<div class="head" style="margin-top:14px"><span class="dim">Version ${VER}</span><button class="alt" data-act="${fresh?'update':'seek'}">${fresh?'Jetzt aktualisieren':'Nach Update suchen'}</button></div>`:''}`}`}
 function pace(a,g){
   const from=g.start>today()?g.start:today(),left=Math.max(0,diff(from,g.until||today())),wk=Math.max(1,left/7);
   const r=g.until?(left?(from>today()?`Start am ${fd(from)}, Ziel am ${fd(g.until)}`.replace(/\.$/,''):`Noch ${pl(left,'Tag','Tage')}`):'Dein Datum ist erreicht. Setz ein neues Ziel')+'. ':'';
@@ -523,11 +525,12 @@ function render(){
 function go(t){if(t==='heute'&&tab==='heute')view='heute';tab=t==='heute'||A[t]?t:'heute';edit=false;snap();render();scrollTo(0,0)}
 
 let juz=false,edit=false,fresh=null,seek=null;
-const VER=25;
+const VER=26;
 document.addEventListener('toggle',e=>{if(e.target.id==='juz')juz=e.target.open},true);
 const ACT={
  update(){document.querySelectorAll('[data-act=update]').forEach(b=>{b.textContent='Lädt …';b.disabled=true});fresh?.()},
  seek(){seek?.()},
+ konto(){kontoAuf()},
  save(){navigator.clipboard.writeText(JSON.stringify(M)).then(()=>toast('Kopiert. Füg es zum Beispiel in deine Notizen ein.'),()=>toast('Kopieren geht hier nicht.'))},
  delm(d){const m=monies().find(x=>x.id===d.id);putMoney(d.id,null);toast('Gelöscht.',()=>putMoney(d.id,m))},
  cash(d){open('money',{type:d.k,neg:!!d.neg},{date:today()})},
@@ -628,12 +631,43 @@ function updates(){const w=navigator.serviceWorker;if(!w)return;let tap=false,la
     const check=()=>{last=Date.now();r.update().catch(()=>{})};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>3e4)check()});setInterval(()=>{if(!document.hidden)check()},18e5)
   }).catch(()=>{})}
+/* Cloud: gleicher Stand auf allen Geräten. Jeder Eintrag geht einzeln, bei Tagen jedes Feld, bei Geld jede Buchung */
+let cloud=null;
+const cloudText=()=>{const s=cloud.stand();return!s.an?s.fehler||'Nur auf diesem Gerät gespeichert':s.fehler?(s.offen?'Offline, wird später abgeglichen':s.fehler):s.laeuft&&!s.zeit?'Gleicht ab …':'Auf allen Geräten gleich'};
+const ZA={name:'ziele',
+ lies(){const o={},S=(k,v)=>{const j=JSON.stringify(v);if(j!==undefined)o[k]=j};
+  for(const[id,v]of Object.entries(M.items))if(v.kind==='mm')for(const m of v.list)S('m|'+id+'|'+m.id,m);else S('i|'+id,v);
+  for(const[d,v]of Object.entries(M.days))for(const[f,x]of Object.entries(v))if(f!=='date')S('d|'+d+'|'+f,x);return o},
+ setze(o){for(const[k,j]of Object.entries(o)){const[a,b,...c]=k.split('|'),f=c.join('|'),v=j===null?null:JSON.parse(j);
+   if(a==='i'){if(v===null)delete M.items[b];else M.items[b]=v}
+   else if(a==='m'){const l=(M.items[b]?.list||[]).filter(x=>x.id!==f);M.items[b]={kind:'mm',list:v===null?l:[...l,v]}}
+   else if(a==='d'){const x={...day(b),date:b};if(v===null)delete x[f];else x[f]=v;if(Object.keys(x).length>1)M.days[b]=x;else delete M.days[b]}}
+  ls.set('ziele-local',M);vv=null;if(ready)render();if($('sheet').open)sheet(null,1)},
+ /* Erste Anmeldung auf einem Gerät, das schon eigene Einträge hat */
+ async erst(da){const ist=ZA.lies();if(!Object.keys(ist).some(k=>ist[k]!==da[k]))return;
+  const w=await kontoFrage();if(w==='ab')return cloud.abmelden();
+  if(w==='cloud'){ls.set('ziele-vor-cloud',M);ZA.setze({...Object.fromEntries(Object.keys(ist).map(k=>[k,null])),...da})}},
+ status(){const e=$('cs');if(e&&cloud)e.textContent=cloudText();if(ready&&cloud&&kann!==cloud.stand().an){kann=cloud.stand().an;render()}if($('konto').open&&$('ks'))$('ks').textContent=cloudText()}};
+let kann=null;
+const kontoBox=h=>{const D=$('konto');D.style.setProperty('--c','#2fe08a');D.innerHTML=`<form><div class="head"><button type="button" class="x" data-k="zu" aria-label="Schließen">${ico('x')}</button></div><div class="q">${h}</div></form>`;if(!D.open)D.showModal();D.querySelector('[data-k=zu]').onclick=()=>D.close();D.querySelector('form').onsubmit=e=>e.preventDefault();return D};
+function kontoAuf(){const s=cloud.stand();
+ if(s.an){const D=kontoBox(`<h1 id="kh">Dein Konto</h1><p>${esc(s.mail)}</p><p id="ks">${cloudText()}</p><p>Dieselbe Anmeldung gilt auch in Tadabbur.</p><button type="button" class="alt" data-k="ab">Auf diesem Gerät abmelden</button><p>Deine Einträge bleiben dabei auf dem Gerät und in der Cloud.</p>`);
+  D.querySelector('[data-k=ab]').onclick=()=>{cloud.abmelden();D.close();toast('Abgemeldet.')};return}
+ const D=kontoBox(`<h1 id="kh">Überall derselbe Stand</h1><p>Melde dich auf iPhone, iPad und Mac einmal an. Fang mit dem Gerät an, auf dem dein aktueller Stand ist.</p><input id="km" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-Mail" aria-label="E-Mail"><input id="kp" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort"><p class="err" role="alert"></p><button class="go">Anmelden</button><button type="button" class="alt" data-k="neu">Passwort vergessen</button>`);
+ const err=D.querySelector('.err'),b=D.querySelector('.go');
+ D.querySelector('form').onsubmit=async e=>{e.preventDefault();const m=$('km').value,p=$('kp').value;if(!m||!p)return err.textContent='Trag beides ein.';b.disabled=true;b.textContent='Moment …';err.textContent='';
+  try{await cloud.anmelden(m,p);if(D.open)D.close();const s=cloud.stand();if(s.an)toast(s.fehler||'Angemeldet. Dein Stand ist gesichert.')}catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Anmelden'}};
+ D.querySelector('[data-k=neu]').onclick=async()=>{const m=$('km').value;if(!m)return err.textContent='Trag zuerst deine E-Mail ein.';try{await cloud.vergessen(m);err.textContent='Schau in dein Postfach, da ist ein Link zum Zurücksetzen.'}catch(x){err.textContent=x.message}};
+}
+/* Fragt, welcher Stand gelten soll. Schließen meldet wieder ab, dann ändert sich nichts */
+const kontoFrage=()=>new Promise(ok=>{let w='ab';const D=kontoBox(`<h1 id="kh">Welcher Stand soll gelten?</h1><p>Auf diesem Gerät stehen andere Einträge als in der Cloud.</p><button type="button" class="go" data-w="cloud">Stand aus der Cloud</button><p>Ersetzt die Einträge auf diesem Gerät.</p><button type="button" class="alt" data-w="beide" style="min-height:54px">Beides zusammenlegen</button><p>Bei Unterschieden gilt dieses Gerät.</p>`);
+ D.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{w=b.dataset.w;D.close()});D.addEventListener('close',()=>ok(w),{once:true})});
 /* Außerhalb von Claude läuft die App als Offline-App: Daten auf dem Gerät, Dateien im Cache */
 function offline(){
   
   updates();navigator.storage?.persist?.().catch(()=>{})}
 async function boot(){
-  if(!window.claude){local=true;offline();const s=ls.get('ziele-local');if(s)Object.assign(M,s);return begun()}
+  if(!window.claude){local=true;offline();const s=ls.get('ziele-local');if(s)Object.assign(M,s);begun();if(window.ABGLEICH){cloud=ABGLEICH(ZA);kann=cloud.stand().an;render()}return}
   const slow=setTimeout(()=>fail('Deine Daten sind gerade nicht erreichbar. Die App versucht es weiter.'),10000);
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user?.id();
   if(!db||!id){clearTimeout(slow);return fail('Melde dich bei Claude an und öffne die Seite neu, damit deine Ziele gespeichert werden.')}
